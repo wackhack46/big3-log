@@ -13,6 +13,8 @@
 |---|---|---|
 | `index.html` | HTML・CSS（各セクションの `<style>`）・JavaScript（最後の `<script>`）がすべて入った本体 | デザイン：Codex / 機能：Claude |
 | `config.js` | Firebase の設定（`window.BIG3_FIREBASE`）。**触らない** | 持ち主 |
+| `scoreboard.css` | デザインの上書きスタイル | デザイン：Codex |
+| `sw.js` | オフラインでも開けるようにするキャッシュ（Service Worker） | 機能：Claude |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | ホーム画面用 | デザイン変更に合わせて更新可 |
 
 CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中に残してください（機能担当が編集するため）。
@@ -28,6 +30,9 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - localStorage のキー：`big3:key`（同期コード）、`big3:data`（同期なしモードの保存先）
 - URL の `?k=同期コード` の扱い、`fireDB()`, `localDB()`, `subscribe()`, `write()`, `pushDoc()`, `queue()` の処理
 - バックアップ JSON の形式（`{app, version, exported, docs}`）
+- 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `big3`, `back`, `legs`, `arms` 秒）
+- localStorage の `big3:timer`（休憩タイマーの残り時間）
+- `sw.js` の動き。**ファイルを追加・改名したら `sw.js` の `CORE` を直し、`V` の番号を1つ上げる**（例 `big3-v1` → `big3-v2`）
 
 ### JavaScript が参照している ID（名前を変えない・消さない）
 `sync` `synct` `cyc` `rib` `days` `follow` `stitle` `srpe` `sdate` `sbw` `snote` `condw` `condd` `cd-sleep` `exl`
@@ -37,10 +42,12 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 `range` `gstats` `g-bw` `g-tot` `g-1rm` `g-top` `heat` `pbase` `vt` `phases`
 `setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-cycle` `setmsg` `nextc` `nextmsg`
 `sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
+`rs-big3` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd`（休憩タイマーの設定）
+`rt` `rt-lab` `rt-t` `rt-p` `rt-plus` `rt-end`（休憩タイマーのバー。`body.rt-on` のときに表示）
 画面のセクション：`v-log` `v-progress` `v-cal` `v-now` `v-graphs` `v-plan` `v-prefs`
 
 ### data 属性とセレクタ（そのまま残す）
-- `data-k` `data-i` `data-f`（セットの入力）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
+- `data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
 - クラス `ck`（セット完了ボタン）、`fig`（グラフの箱。ResizeObserver が監視）、`nav.tabs a`（タブ）、`#range button`
 - `aria-pressed` / `aria-current` は状態を表すので残す（見た目はこれをセレクタに使ってよい）
 - `body[data-view]` と URL ハッシュ：`#log` `#cal` `#now` `#graphs` `#plan` `#prefs`
@@ -59,6 +66,7 @@ python3 -m http.server 8000
 # http://localhost:8000/index.html を開く
 ```
 - 6つのタブ（記録・カレンダー・現在地・グラフ・プログラム・設定）がすべて表示され、コンソールにエラーがない。
+- `#sync` の `data-s` は `ok` / `busy` / `off`（端末に保存済み・未送信あり、またはオフライン）/ `err` の4種類。見た目を変えるときは4つとも区別できるようにする。
 - 記録タブでセットの ✓、＋セット、コンディションの選択、朝の体重の入力ができる。
 - `config.js` が `null` の状態（同期なしモード）で、再読み込みしても記録が残る。
 - 変更後の画面を 390px と 1280px でスクリーンショットして PR に添付する。
