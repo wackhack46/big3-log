@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday — a gym logbook, fast to tap between sets, calm otherwise
    IDEA a powerlifting meet scorecard and a loaded barbell; IPF plate colours mark the lifts
@@ -22,12 +22,12 @@
    COLOUR white / near-black ground, ink; squat red, bench blue, deadlift ochre, accessories green
    TYPE Barlow Condensed for numbers and headings + Hiragino / system Japanese for text
    LAYOUT phone: band, ribbon, session cards stacked; laptop: session left, progress right */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#141414,#f0f0ec);--mute:light-dark(#5c5e62,#a3a6ab);--line:light-dark(#e2e2de,#2c2e32);--card:light-dark(#f2f2ef,#1b1d20);--sq:light-dark(#d01f2e,#ff5f65);--bp:light-dark(#1b58d2,#6f9dff);--dl:light-dark(#a87800,#f0c233);--acc:light-dark(#1d8048,#4cc27f)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f3ee,#101113);--ink:light-dark(#18191b,#f7f6ee);--mute:light-dark(#505452,#b6b8b4);--line:light-dark(#c9cbc4,#414443);--card:light-dark(#ffffff,#1c1e20);--sq:light-dark(#aa2633,#ff8084);--bp:light-dark(#224fa8,#89b4ff);--dl:light-dark(#795800,#f5ca51);--acc:light-dark(#19663e,#79d29b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num,.big{font-family:"Barlow Condensed","Hiragino Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "LINE Seed JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,.num,.big{font-family:"Barlow Condensed","LINE Seed JP","Hiragino Sans",sans-serif;font-weight:700;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;padding:0 14px}
@@ -47,7 +47,7 @@ button:disabled{opacity:.4;cursor:default}
 .top .wrap{display:grid;gap:12px;padding-block:14px 10px}
 .tl{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
 .top h1{margin:0;font-size:clamp(32px,6vw,44px);line-height:1}
-.top h1 small{font-family:"Hiragino Sans",system-ui,sans-serif;font-weight:400;font-size:14px;color:#b9bbbf;margin-left:10px;letter-spacing:0}
+.top h1 small{font-family:"LINE Seed JP","Hiragino Sans",sans-serif;font-weight:400;font-size:14px;color:#b9bbbf;margin-left:10px;letter-spacing:0}
 .sync{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cacd}
 .sync i{width:9px;height:9px;border-radius:50%;background:#8a8c90;flex:none}
 .sync[data-s=ok] i{background:#3ccf7a}.sync[data-s=busy] i{background:#f0c233}.sync[data-s=err] i{background:#ff5f65}
@@ -70,7 +70,7 @@ nav.tabs a[aria-current=page]{background:#f2f2ee;color:#151618;font-weight:700}
     <div class="sync" id="sync" data-s="busy" role="status"><i></i><span id="synct">接続中…</span></div>
   </div>
   <div class="rib" id="rib" aria-label="12週間の進行"></div>
-  <nav class="tabs"><a href="#log" aria-current="page">記録</a><a href="#cal">カレンダー</a><a href="#now">現在地</a><a href="#graphs">グラフ</a><a href="#plan">プログラム</a><a href="#prefs">設定</a></nav>
+  <nav class="tabs"><a href="#log" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/></svg><span>記録</span></a><a href="#cal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18"/></svg><span>カレンダー</span></a><a href="#now"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 17v-5h4v5m2 0V7h4v10m2 0V3h3v14"/></svg><span>現在地</span></a><a href="#graphs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg><span>グラフ</span></a><a href="#plan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16M3 10h18m-18 5h18"/></svg><span>プログラム</span></a><a href="#prefs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h7m5 0h4M4 17h2m5 0h9M11 4h5v6h-5zM6 14h5v6H6z"/></svg><span>設定</span></a></nav>
 </div>
 </header>
 
@@ -109,7 +109,7 @@ body[data-view=graphs] #v-graphs{order:-1}
 .days .fol{margin-left:auto;font-size:14px}
 .days .fol[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border-color:var(--acc);color:var(--ink);font-weight:400}
 .shead h2{margin:0;font-size:clamp(34px,5vw,46px);line-height:1.05}
-.shead h2 span{font-family:"Hiragino Sans",system-ui,sans-serif;font-size:17px;font-weight:700;color:var(--mute);margin-left:8px;letter-spacing:0}
+.shead h2 span{font-family:"LINE Seed JP","Hiragino Sans",sans-serif;font-size:17px;font-weight:700;color:var(--mute);margin-left:8px;letter-spacing:0}
 .rpe{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
 #sbw{width:6.5em;text-align:right}
 .cond{border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
@@ -866,5 +866,6 @@ route();renderAll();renderSync();
 })();
 }
 </script>
+<link rel="stylesheet" href="scoreboard.css">
 </body>
 </html>
