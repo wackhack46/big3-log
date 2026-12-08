@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIG3 350 ログ</title>
+<meta name="description" content="BIG3トータル350kgを目指す12週プログラムの記録アプリ。サインイン不要で、スマホとPCが同期コードでつながる。">
+<meta name="theme-color" content="#151618">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BIG3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday — a gym logbook, fast to tap between sets, calm otherwise
+   IDEA a powerlifting meet scorecard and a loaded barbell; IPF plate colours mark the lifts
+   PICTURE the session itself: big target weights, plates drawn per lift, a 12-week phase ribbon
+   COLOUR white / near-black ground, ink; squat red, bench blue, deadlift ochre, accessories green
+   TYPE Barlow Condensed for numbers and headings + Hiragino / system Japanese for text
+   LAYOUT phone: band, ribbon, session cards stacked; laptop: session left, progress right */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#141414,#f0f0ec);--mute:light-dark(#5c5e62,#a3a6ab);--line:light-dark(#e2e2de,#2c2e32);--card:light-dark(#f2f2ef,#1b1d20);--sq:light-dark(#d01f2e,#ff5f65);--bp:light-dark(#1b58d2,#6f9dff);--dl:light-dark(#a87800,#f0c233);--acc:light-dark(#1d8048,#4cc27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,.big{font-family:"Barlow Condensed","Hiragino Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;padding:0 14px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--bp);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.mute{color:var(--mute)}.small{font-size:14px}small{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="log">
+
+<header class="top">
+<style>
+.top{background:#151618;color:#f2f2ee;border-bottom:1px solid #2c2e32}
+.top .wrap{display:grid;gap:12px;padding-block:14px 10px}
+.tl{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(32px,6vw,44px);line-height:1}
+.top h1 small{font-family:"Hiragino Sans",system-ui,sans-serif;font-weight:400;font-size:14px;color:#b9bbbf;margin-left:10px;letter-spacing:0}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cacd}
+.sync i{width:9px;height:9px;border-radius:50%;background:#8a8c90;flex:none}
+.sync[data-s=ok] i{background:#3ccf7a}.sync[data-s=busy] i{background:#f0c233}.sync[data-s=err] i{background:#ff5f65}
+.rib{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.rib .ph{grid-column:span 4;font-size:13px;color:#b9bbbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #3a3d42;padding-bottom:2px}
+.rib button{min-height:46px;padding:4px 0;border:0;border-radius:6px;color:#f2f2ee;display:grid;place-items:center;gap:3px;font-family:"Barlow Condensed",sans-serif;font-size:18px;line-height:1}
+.rib .p0{background:#26282c}.rib .p1{background:#303338}.rib .p2{background:#3c3f45}
+.rib .now{box-shadow:inset 0 -3px 0 #3ccf7a}
+.rib button[aria-current=true]{background:#f2f2ee;color:#151618}
+.pips{display:flex;gap:3px}.pips i{width:5px;height:5px;border-radius:50%;background:#5a5d63}.pips i.on{background:#3ccf7a}
+.rib button[aria-current=true] .pips i{background:#c4c6ca}.rib button[aria-current=true] .pips i.on{background:#1d8048}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;color:#f2f2ee;text-decoration:none;padding:0 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+nav.tabs a[aria-current=page]{background:#f2f2ee;color:#151618;font-weight:700}
+</style>
+<div class="wrap">
+  <div class="tl">
+    <h1>BIG3 350<small id="cyc">第1サイクル</small></h1>
+    <div class="sync" id="sync" data-s="busy" role="status"><i></i><span id="synct">接続中…</span></div>
+  </div>
+  <div class="rib" id="rib" aria-label="12週間の進行"></div>
+  <nav class="tabs"><a href="#log" aria-current="page">記録</a><a href="#cal">カレンダー</a><a href="#now">現在地</a><a href="#graphs">グラフ</a><a href="#plan">プログラム</a><a href="#prefs">設定</a></nav>
+</div>
+</header>
+
+<main class="wrap main">
+<style>
+.main{display:grid;gap:24px;padding-block:20px 64px}
+.view{display:none}
+body[data-view=log] #v-log,body[data-view=cal] #v-cal,body[data-view=now] #v-now,body[data-view=graphs] #v-graphs,body[data-view=graphs] #v-progress,body[data-view=plan] #v-plan,body[data-view=prefs] #v-prefs{display:block}
+body[data-view=graphs] #v-graphs{order:-1}
+@media(min-width:980px){body[data-view=log] .main,body[data-view=graphs] .main{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;column-gap:32px}body[data-view=log] #v-progress{display:block}}
+.vh{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 8px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.pcard h2{margin:0 0 8px;font-size:26px;line-height:1.1}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bar{height:12px;background:var(--card);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.row .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.meta{display:flex;align-items:center;gap:8px 10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.lv{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-size:15px;line-height:1.4;padding:0 8px;border-radius:4px;color:var(--bg);background:var(--lc)}
+.adv{background:color-mix(in srgb,var(--lc) 12%,var(--bg));border-radius:10px;padding:10px 12px;font-size:15px}
+.adv ul{margin:6px 0 0;padding-left:1.2em}
+.fl{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.fl input,.fl select,.fl textarea{color:var(--ink);width:100%}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tag{font-family:"Barlow Condensed",sans-serif;font-size:15px;color:var(--bg);background:var(--c);border-radius:4px;padding:1px 7px}
+.fig{position:relative;height:260px}.fig.sm{height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+</style>
+
+<section id="v-log" class="view" aria-label="今日の記録">
+<style>
+.shead{display:grid;gap:10px;margin-bottom:14px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.days button small{color:inherit;opacity:.75}
+.days .fol{margin-left:auto;font-size:14px}
+.days .fol[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border-color:var(--acc);color:var(--ink);font-weight:400}
+.shead h2{margin:0;font-size:clamp(34px,5vw,46px);line-height:1.05}
+.shead h2 span{font-family:"Hiragino Sans",system-ui,sans-serif;font-size:17px;font-weight:700;color:var(--mute);margin-left:8px;letter-spacing:0}
+.rpe{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
+#sbw{width:6.5em;text-align:right}
+.cond{border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.cond summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;min-height:48px;list-style:none;font-weight:700;flex-wrap:wrap}
+.cond summary::-webkit-details-marker{display:none}
+.cond summary .sum{font-weight:400;color:var(--mute);font-size:14px;margin-left:auto}
+.cbody{padding:0 14px 14px;display:grid;gap:8px}
+.crc{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;align-items:center}
+.crc .lb{font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.chips button{min-height:44px;padding:0 2px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.ex{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.ex.flash{animation:fl 1.4s ease-out}
+@keyframes fl{from{background:color-mix(in srgb,var(--c) 24%,var(--bg))}to{background:transparent}}
+.exh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.exh h3{margin:0;font-size:18px;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sch{margin:3px 0 0;color:var(--mute);font-size:14px}
+.tgt{text-align:right;white-space:nowrap;line-height:1}
+.tgt b{font-family:"Barlow Condensed",sans-serif;font-size:44px;color:var(--c)}
+.tgt span{font-size:14px;color:var(--mute);margin-left:2px}
+.tgt small{display:block;margin-top:2px}
+.tgt.sm{font-size:15px;line-height:1.3}
+.load{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:13px;color:var(--mute);line-height:1.35}
+.bb{display:flex;align-items:center;height:46px;flex:none}
+.bb .sh{width:20px;height:6px;background:#9a9da3;border-radius:2px 0 0 2px}
+.bb .cl{width:6px;height:18px;background:#7d8086;border-radius:1px;margin-right:1px}
+.bb .pl{width:var(--t);height:var(--h);background:var(--pc);border-radius:2px;margin-right:1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5),inset 2px 0 0 rgba(255,255,255,.18)}
+.bb .tp{width:18px;height:6px;background:#9a9da3;border-radius:0 2px 2px 0}
+.sets{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.set{display:grid;grid-template-columns:30px minmax(0,1fr) auto minmax(0,.8fr) 52px;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}
+.set .no{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--mute);text-align:center}
+.set input{width:100%;text-align:right;font-variant-numeric:tabular-nums;min-height:44px}
+.set .u{font-size:14px;color:var(--mute);white-space:nowrap}
+.ck{width:52px;padding:0;display:grid;place-items:center}
+.ck svg{width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.set.d{background:color-mix(in srgb,var(--c) 13%,transparent)}
+.set.d .ck{background:var(--c);border-color:var(--c)}.set.d .ck svg{stroke:var(--bg)}
+.exf{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.exf button{font-size:14px}
+.exf .cnt{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+#snote{width:100%;margin-top:6px}
+</style>
+<div class="shead">
+  <div class="days" id="days"></div>
+  <h2 id="stitle">W1 · Day A</h2>
+  <p class="rpe" id="srpe"></p>
+  <div class="meta"><label for="sdate">実施日</label><input type="date" id="sdate"><label for="sbw">朝の体重</label><input id="sbw" inputmode="decimal" placeholder="kg" autocomplete="off"><span>kg</span></div>
+</div>
+<div id="condw"></div>
+<div id="exl"></div>
+<label for="snote" class="small mute">メモ</label>
+<textarea id="snote" rows="3" placeholder="調子、フォームの気づきなど"></textarea>
+<p class="small mute">ウォームアップは記録不要。メイン種目の重量は「設定」の1RM×%を2.5kg単位で丸めています。予定回数に届かなかったら翌週も同じ重量で。</p>
+</section>
+
+<section id="v-progress" class="view" aria-label="進捗">
+<style>
+.tot{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
+.tot .big{font-size:clamp(60px,9vw,84px);line-height:.9}
+.stk{display:flex;height:24px;border-radius:6px;overflow:hidden;background:var(--card);margin:14px 0 8px}
+.stk i{display:block;height:100%}
+.recent{list-style:none;padding:0;margin:0}.recent li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<div class="pcard">
+  <h2>BIG3トータル</h2>
+  <div class="tot"><span class="big" id="tot">265</span><span>kg / <b id="goal">350</b>kg</span><span id="rest" class="mute"></span></div>
+  <div class="stk" id="stk"></div>
+  <div id="lifts"></div>
+  <p class="small mute" id="bwline"></p>
+</div>
+<div class="pcard"><h2>疲労の傾向</h2><div id="fatigue"></div></div>
+<div class="pcard"><h2 id="vtitle">今週のメインセット数</h2><div id="vol"></div></div>
+<div class="pcard"><h2>最近のセッション</h2><ul class="recent" id="recent"></ul></div>
+</section>
+
+<section id="v-cal" class="view" aria-label="カレンダー">
+<style>
+.calg{display:grid;gap:20px}
+@media(min-width:980px){.calg{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;column-gap:32px}}
+.calh{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.calh h2{margin:0 auto 0 0}
+.calh button{padding:0 12px;min-width:44px}
+.wk,.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk span{font-size:13px;color:var(--mute);text-align:center;padding:2px 0 4px}
+.wk span:nth-child(6){color:var(--bp)}.wk span:nth-child(7){color:var(--sq)}
+.cd{min-height:76px;padding:5px 4px;display:flex;flex-direction:column;align-items:stretch;gap:4px;border-radius:8px;text-align:left;background:var(--bg)}
+.cd.emp{border:0;background:transparent}
+.cd .dn{font-family:"Barlow Condensed",sans-serif;font-size:17px;line-height:1.1;align-self:flex-start;padding:0 3px;border-radius:4px}
+.cd.today .dn{background:var(--ink);color:var(--bg)}
+.cd[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dchips{display:flex;gap:2px;flex-wrap:wrap}
+.dc{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-size:14px;line-height:18px;min-width:18px;text-align:center;border-radius:4px;background:var(--ink);color:var(--bg)}
+.dc.part{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dw{margin-top:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.msum{margin:10px 0 2px;font-size:15px}
+.det h3{margin:0 0 10px;font-size:22px}
+#cal-bw{width:6.5em;text-align:right}
+.dses{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.dses p{margin:4px 0 0;font-size:15px}
+</style>
+<div class="calg">
+  <div>
+    <div class="calh"><h2 class="vh" id="calm">カレンダー</h2><button id="calp" aria-label="前の月">‹</button><button id="calt">今日</button><button id="caln" aria-label="次の月">›</button></div>
+    <div class="wk" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+    <div class="cgrid" id="cgrid"></div>
+    <p class="msum" id="msum"></p>
+    <p class="small mute" style="margin:0">黒い文字＝完了、枠だけ＝途中。下の数字はその日の朝の体重（kg）。日付を押すと詳細と体重の入力。</p>
+  </div>
+  <div class="pcard det" id="det">
+    <h3 id="cdt"></h3>
+    <div class="meta"><label for="cal-bw">朝の体重</label><input id="cal-bw" inputmode="decimal" placeholder="kg" autocomplete="off"><span>kg</span></div>
+    <div id="cdl"></div>
+  </div>
+</div>
+</section>
+
+<section id="v-now" class="view" aria-label="現在地の記録">
+<style>
+.nowg{display:grid;gap:24px}
+@media(min-width:980px){.nowg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:32px}}
+#cform{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr) 5.2em;gap:6px 8px;align-items:center}
+.lrow .lab{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.lrow input{width:100%;text-align:right;min-height:44px}
+.lrow .e{font-family:"Barlow Condensed",sans-serif;font-size:24px;text-align:right;white-space:nowrap;color:var(--c)}
+@media(min-width:600px){.lrow{grid-template-columns:8.5em minmax(0,1fr) auto minmax(0,.8fr) 5.2em}.lrow .lab{grid-column:auto}}
+.ctot{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;padding:12px 14px;background:var(--card);border-radius:12px}
+.ctot .big{font-size:56px;line-height:.9}
+.hist table{border-collapse:collapse;width:100%;font-size:14px}
+.hist th,.hist td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+.hist th:first-child,.hist td:first-child{text-align:left}
+.hist td button{min-height:36px;font-size:13px;padding:0 10px;margin-top:4px}
+</style>
+<div class="nowg">
+  <div>
+    <h2 class="vh">現在地を記録</h2>
+    <p class="small mute" style="margin:0 0 14px">今出せる重量と回数（10回以下）を入れると推定1RMを計算して記録します。体重だけでも記録できます。同じ日付で記録し直すと上書き。</p>
+    <form id="cform" autocomplete="off">
+      <div class="two"><label class="fl" for="c-date">日付<input type="date" id="c-date"></label><label class="fl" for="c-bw">朝の体重 kg<input id="c-bw" inputmode="decimal" placeholder="例 70.5"></label></div>
+      <div class="lrow" style="--c:var(--sq)"><label for="c-sq-w" class="lab"><span class="tag">SQ</span>スクワット</label><input id="c-sq-w" inputmode="decimal" placeholder="kg" aria-label="スクワットの重量"><span class="small mute">kg ×</span><input id="c-sq-r" inputmode="numeric" placeholder="回" aria-label="スクワットの回数"><span class="e" id="c-sq-e">—</span></div>
+      <div class="lrow" style="--c:var(--bp)"><label for="c-bp-w" class="lab"><span class="tag">BP</span>ベンチプレス</label><input id="c-bp-w" inputmode="decimal" placeholder="kg" aria-label="ベンチプレスの重量"><span class="small mute">kg ×</span><input id="c-bp-r" inputmode="numeric" placeholder="回" aria-label="ベンチプレスの回数"><span class="e" id="c-bp-e">—</span></div>
+      <div class="lrow" style="--c:var(--dl)"><label for="c-dl-w" class="lab"><span class="tag">DL</span>デッドリフト</label><input id="c-dl-w" inputmode="decimal" placeholder="kg" aria-label="デッドリフトの重量"><span class="small mute">kg ×</span><input id="c-dl-r" inputmode="numeric" placeholder="回" aria-label="デッドリフトの回数"><span class="e" id="c-dl-e">—</span></div>
+      <div class="ctot"><span class="small mute" id="c-totl">推定トータル</span><span class="big" id="c-tot">—</span><span>kg</span><span class="small mute" id="c-ratio"></span></div>
+      <label class="fl" for="c-note">メモ<textarea id="c-note" rows="2" placeholder="例：ベンチは調子が良かった"></textarea></label>
+      <div class="acts"><button type="submit" class="pri">記録する</button><span id="c-msg" class="small mute"></span></div>
+      <div id="c-applyw" hidden><button type="button" id="c-apply">この推定1RMをプログラムの基準にする</button><p class="small mute" id="c-applyd" style="margin:6px 0 0"></p></div>
+    </form>
+    <p class="small mute">推定1RM＝重量×(1＋回数÷30)。週1回やテスト後の記録がおすすめ。</p>
+  </div>
+  <div class="hist"><h2 class="vh" style="font-size:30px">これまでの現在地</h2><div class="scroll"><table id="c-hist"></table></div></div>
+</div>
+</section>
+
+<section id="v-graphs" class="view" aria-label="グラフ">
+<style>
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.2em,1fr));gap:12px 16px;margin:8px 0 18px}
+.stat{display:grid;gap:2px}
+.stat b{font-family:"Barlow Condensed",sans-serif;font-size:40px;line-height:1;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.heat{border-collapse:separate;border-spacing:3px;font-size:13px}
+.heat th{font-weight:400;color:var(--mute);white-space:nowrap;text-align:left;padding:0 6px 0 0}
+.heat thead th{text-align:center;padding:0 0 2px;line-height:1.25}
+.heat td{min-width:36px;height:30px;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums;background:var(--card)}
+</style>
+<div class="ghead"><h2 class="vh" style="margin:0">グラフ</h2><div class="seg" id="range"><button data-r="m1">1か月</button><button data-r="m3">3か月</button><button data-r="all">全期間</button></div></div>
+<div class="stats" id="gstats"></div>
+<div class="pcard"><h2>朝の体重</h2><div class="fig sm" id="f-bw"><svg id="g-bw" role="img" aria-label="朝の体重の推移"></svg></div></div>
+<div class="pcard"><h2>BIG3トータル（推定1RM）</h2><div class="fig sm" id="f-tot"><svg id="g-tot" role="img" aria-label="BIG3トータルの推移"></svg></div><p class="small mute" style="margin:6px 0 0">現在地の記録から。記録のない種目は直前の値で合計。点線は目標。</p></div>
+<div class="pcard"><h2>種目別の推定1RM</h2><div class="fig" id="f-1rm"><svg id="g-1rm" role="img" aria-label="種目別の推定1RMの推移"></svg></div><p class="small mute" style="margin:6px 0 0">点線は各種目の目標。</p></div>
+<div class="pcard"><h2>コンディション</h2><div class="scroll" id="heat"></div><p class="small mute" style="margin:6px 0 0">色が濃いほど疲労・筋肉痛が強い（睡眠は短いほど濃い）。数字は記録した値。</p></div>
+<div class="pcard"><h2>トレーニングの使用重量</h2><div class="fig sm" id="f-top"><svg id="g-top" role="img" aria-label="各セッションの最高重量の推移"></svg></div><p class="small mute" style="margin:6px 0 0">記録タブで✓したセットの、各日の最高重量。</p></div>
+</section>
+
+<section id="v-plan" class="view" aria-label="プログラム">
+<style>
+#v-plan h3{font-size:22px;margin:28px 0 4px}
+#v-plan table{border-collapse:collapse;width:100%;font-size:15px}
+#v-plan th,#v-plan td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#v-plan .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#v-plan .n small{display:block}
+.vt th:first-child{width:8em}
+.vt td.cur{background:var(--card);font-weight:700}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:10px}
+.dt{border:1px solid var(--line);border-radius:12px;padding:12px}
+.dt h4{margin:0 0 4px;font-size:17px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:10px}
+.notes div{background:var(--card);border-radius:12px;padding:14px 16px}
+.notes h4{margin:0 0 6px;font-size:16px}
+.notes p{margin:0;font-size:15px}
+</style>
+<h2 class="vh">12週プログラム</h2>
+<p class="mute" id="pbase"></p>
+<div class="scroll"><table class="vt" id="vt"></table></div>
+<div id="phases"></div>
+<h3>疲労管理</h3>
+<p class="small mute" style="margin:0">記録タブの「今日のコンディション」に疲労感・睡眠・筋肉痛を入れると、その日の重量調整の目安が自動で出ます。</p>
+<div class="notes">
+  <div><h4>筋肉痛は1〜3日後がピーク</h4><p>軽い〜中くらいならアップで温めて予定どおり。「痛い」以上の部位を使う種目は−5%か、セットを1〜2減らす。ボリューム期の最初の2週（特にベンチ週20セット）は出やすい。</p></div>
+  <div><h4>関節・腱の痛みは別物</h4><p>鋭い痛み、特定の角度だけ痛む、腫れや熱がある場合は筋肉痛ではない。その動きは中止して痛みの出ない種目に替える。1週間以上続くなら整形外科へ。</p></div>
+  <div><h4>睡眠と食事が回復の土台</h4><p>睡眠は7時間以上が目安。6時間未満の日は重量−5%・余力を1回多めに。朝の体重が2週続けて落ちたら食事量を増やす。</p></div>
+  <div><h4>デロード（疲労抜き）の合図</h4><p>疲労4以上が3回続く、同じ重量が2週続けて重い・回数が落ちる、寝つきが悪い・やる気が出ない。どれかが出たら1週間、重量−10%・セット半分に。12週目のテスト週も疲労抜きを兼ねる。</p></div>
+  <div><h4>期ごとに疲れ方が変わる</h4><p>ボリューム期は筋肉痛と全身のだるさ、ストレングス期・ピーク期は関節や神経の疲れ（バーが重く感じる）が中心。後半ほど睡眠を優先する。</p></div>
+  <div><h4>回復を早める習慣</h4><p>トレーニングは中1日（月・水・金など）。休みの日は散歩や軽い有酸素で血流を上げる。トレーニング後と寝る前にタンパク質。</p></div>
+</div>
+<h3>体型と目標に合わせたポイント</h3>
+<div class="notes">
+  <div><h4>目標の内訳：SQ 120 / BP 85 / DL 145</h4><p>腕が長い人はデッドリフトで稼ぎやすく、ベンチは挙上距離が長く伸びにくい前提で配分。現在地からの伸び幅はSQ +35、BP +20、DL +30kg。</p></div>
+  <div><h4>ベンチ：可動域を短くする</h4><p>手幅はやや広め（人差し指を81cmラインの内側付近）、肩甲骨を寄せて下げ、胸を張ってアーチを作る。腕が長いぶん肘は45〜60°に絞り、みぞおち寄りに下ろす。</p></div>
+  <div><h4>デッド：長い腕を活かす</h4><p>コンベンショナルで腰の位置を高めに。ルーマニアンデッドでハムストリングと背中の保持力を作る。Day Cの軽い3レップは床から速く引くフォーム練習。</p></div>
+  <div><h4>逆三角形の「幅」を作る</h4><p>懸垂（またはラットプル）を週3回・10〜12セット、サイドレイズを週8〜12セット。骨格ストレートは胸や腕に厚みが付きやすいので、幅を作る広背筋と肩の横を優先。</p></div>
+  <div><h4>重量の調整ルール</h4><p>予定回数を2セット以上こなせなかったら翌週も同じ重量。全セットが軽く（余力4回以上）感じたら+2.5kg。12週目のテスト結果を設定に反映して次のサイクルへ。</p></div>
+  <div><h4>期間の目安</h4><p>12週×3サイクル（約9か月）で350kgを狙うペース。体重が少しずつ増えるくらい食べ（タンパク質は体重×2g前後）、7時間以上眠ると伸びが速い。</p></div>
+</div>
+</section>
+
+<section id="v-prefs" class="view" aria-label="設定">
+<style>
+#setf{display:grid;gap:16px;max-width:680px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+legend{font-weight:700;padding:0 4px}
+.nextc{max-width:680px;margin-top:20px}
+</style>
+<h2 class="vh">設定</h2>
+<form id="setf">
+  <fieldset><legend>現在の1RM（このサイクルの基準）</legend>
+    <label class="fl" for="tm-sq">スクワット kg<input id="tm-sq" inputmode="decimal"></label>
+    <label class="fl" for="tm-bp">ベンチ kg<input id="tm-bp" inputmode="decimal"></label>
+    <label class="fl" for="tm-dl">デッド kg<input id="tm-dl" inputmode="decimal"></label>
+  </fieldset>
+  <fieldset><legend>目標（合計 <span id="goalsum">350</span>kg）</legend>
+    <label class="fl" for="goal-sq">スクワット kg<input id="goal-sq" inputmode="decimal"></label>
+    <label class="fl" for="goal-bp">ベンチ kg<input id="goal-bp" inputmode="decimal"></label>
+    <label class="fl" for="goal-dl">デッド kg<input id="goal-dl" inputmode="decimal"></label>
+  </fieldset>
+  <fieldset><legend>進め方</legend>
+    <label class="fl" for="st-start">サイクル開始日<input type="date" id="st-start"></label>
+    <label class="fl" for="st-pull">縦の引き種目<select id="st-pull"><option value="pull">懸垂</option><option value="lat">ラットプルダウン</option></select></label>
+    <div class="fl">現在のサイクル<span class="num" style="font-size:28px;color:var(--ink)" id="st-cycle">1</span></div>
+  </fieldset>
+  <div class="acts"><button type="submit" class="pri">保存</button><span id="setmsg" class="small mute"></span></div>
+</form>
+<div class="pcard nextc" id="syncc">
+  <style>
+  .qrw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+  #qr{background:#fff;padding:8px;border-radius:8px;width:184px;min-height:184px;justify-self:start;display:grid;place-items:center;color:#141414;font-size:13px;text-align:center;overflow-wrap:anywhere}
+  #qr img,#qr canvas{display:block}
+  #sy-link{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
+  .btnl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+  @media(max-width:520px){.qrw{grid-template-columns:1fr}}
+  </style>
+  <h2 style="font-size:24px">同期とバックアップ</h2>
+  <p class="small" id="sy-mode" style="margin:0"></p>
+  <div id="sy-sync" hidden>
+    <div class="qrw"><div id="qr">QRコードを準備中…</div><div><p class="small" style="margin:0 0 8px">スマホのカメラでこのQRを読み取ると、同じ記録につながります。このリンク（同期コード入り）はパスワードと同じなので、他の人には教えないでください。</p><p id="sy-link"></p><div class="acts"><button type="button" id="sy-copy">リンクをコピー</button><span id="sy-msg" class="small mute"></span></div></div></div>
+    <label class="fl" for="sy-key" style="margin-top:14px">同期コード（別の端末のコードに合わせるときだけ変更）<input id="sy-key" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+    <div class="acts" style="margin-top:8px"><button type="button" id="sy-set">このコードに切り替える</button></div>
+  </div>
+  <h3 style="font-size:17px;margin:18px 0 6px">バックアップ</h3>
+  <p class="small mute" style="margin:0 0 8px">記録をファイルに書き出したり、書き出したファイルを読み込んだりできます。読み込むと、同じ日付・同じセッションの記録は上書きされます。</p>
+  <div class="acts"><button type="button" id="bk-out">書き出す</button><label class="btnl" for="bk-in">読み込む</label><input type="file" id="bk-in" accept=".json,application/json" hidden></div>
+  <p id="bk-msg" class="small"></p>
+</div>
+<div class="pcard nextc">
+  <h2 style="font-size:24px">次のサイクルへ</h2>
+  <p class="small">12週目のテスト日にチェックした最高重量（未記録なら推定1RM）を新しい1RMにして、サイクル番号を進め、今日を開始日にします。</p>
+  <button id="nextc">テスト結果を反映して次のサイクルへ</button>
+  <p id="nextmsg" class="small"></p>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const WD='日月火水木金土';
+const fmtD=s=>{const d=parseD(s);return d?`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`:'日付なし'};
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const rnd=v=>Math.max(20,Math.round(v/2.5)*2.5);
+const e1=(w,r)=>(!(w>0)||!(r>0)||r>10)?0:(r===1?w:w*(1+r/30));
+const fmt=v=>Number.isFinite(+v)?String(Math.round(+v*100)/100):'—';
+const num=v=>{const s=String(v??'').trim().replace(',','.');if(s==='')return null;const n=Number(s);return Number.isFinite(n)?n:null};
+const tkey=s=>(s.date||'')+String(s.ts||0).padStart(15,'0');
+const KS=['sq','bp','dl'],DAYS=['A','B','C'];
+const LIFT={sq:'スクワット',bp:'ベンチプレス',dl:'デッドリフト'},TAG={sq:'SQ',bp:'BP',dl:'DL'};
+const ACC={side:'サイドレイズ',curl:'インクラインアームカール',ext:'ライイングエクステンション',bul:'ブルガリアンスクワット',rdl:'ルーマニアンデッドリフト'};
+const x=(k,s,r,p,n)=>({k,s,r,p,n});
+const PH=[
+{n:'ボリューム期',rpe:'RPE 7〜8：各セット2〜3回の余力を残す。8〜10レップで量をこなし、フォームを固める。',vol:{sq:'10〜15',bp:'20',dl:'10'},d:{
+A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),x('vp',4,'8-12'),x('side',4,'15-20'),x('curl',3,'10-12')],
+B:[x('dl',5,6,[65,67.5,70,72.5]),x('bp',7,6,[65,67.5,70,72.5]),x('vp',4,'10-12'),x('bul',3,'10','片脚ずつ'),x('ext',3,'10-12')],
+C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,10,[55,57.5,60,62.5]),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('vp',4,'8-12'),x('side',4,'15-20'),x('curl',3,'10-12')]}},
+{n:'ストレングス期',rpe:'RPE 8：余力1〜2回。重量を上げ、セット数を絞る。',vol:{sq:'10未満',bp:'12',dl:'6'},d:{
+A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),x('vp',4,'6-10','余裕があれば加重'),x('side',4,'15'),x('curl',3,'10')],
+B:[x('dl',6,4,[72.5,75,77.5,80]),x('bp',4,4,[75,77.5,80,82.5]),x('rdl',3,'8'),x('vp',3,'10'),x('ext',3,'10')],
+C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,8,[65,67.5,70,72.5]),x('bul',3,'8','片脚ずつ'),x('vp',4,'8-12'),x('side',4,'15')]}},
+{n:'ピーク期',rpe:'RPE 8〜9：5レップ以下で高重量に慣れる。潰れる手前で止める。',vol:{sq:'6',bp:'10',dl:'3'},d:{
+A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),x('vp',3,'6-8'),x('side',3,'15'),x('curl',2,'10')],
+B:[x('dl',3,2,[82.5,85,87.5]),x('bp',3,2,[85,87.5,90]),x('rdl',2,'8','軽め'),x('vp',3,'10'),x('ext',2,'10')],
+C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5]),x('vp',3,'8'),x('side',3,'15')]}}];
+const TEST={n:'テスト週',rpe:'調整と1RMテスト。Day A・Bは軽く動かすだけ。テスト日はアップ（バー×10→50%×5→70%×3→80%×1→90%×1）の後に3回試技し、成功した試技だけ✓。',d:{
+A:[x('sq',2,2,[75]),x('bp',3,2,[75]),x('side',2,'15','軽く')],
+B:[x('dl',2,2,[75]),x('bp',2,1,[85])],
+C:[x('sq',3,1,'T','第1→第2→第3試技。第3が楽なら「＋セット」で+2.5〜5kgをもう1回'),x('bp',3,1,'T','第1→第2→第3試技。第3が楽なら「＋セット」で+2.5kgをもう1回'),x('dl',3,1,'T','第1→第2→第3試技。第3が楽なら「＋セット」で+2.5〜5kgをもう1回')]}};
+const ATT=[90,97.5,102.5];
+const PL=[[25,'#d01f2e',11,44],[20,'#1b58d2',10,44],[15,'#e2b000',9,44],[10,'#1d8048',8,44],[5,'#f2f2ee',6,30],[2.5,'#26282b',5,24],[1.25,'#b9bcc1',4,20]];
+const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PARTS=[['legs','脚・尻'],['low','腰'],['back','背中'],['chest','胸'],['sho','肩'],['arm','腕']],PART=Object.fromEntries(PARTS);
+const USE={sq:['legs','low'],bp:['chest','sho','arm'],dl:['back','low','legs']};
+const FAT=['','元気','普通','やや疲れ','疲れている','限界'],SORE=['なし','軽い','痛い','強い'];
+const LV=[['GO','var(--acc)','予定どおりでOK'],['調整','var(--dl)','少し調整'],['注意','var(--sq)','痛みに注意'],['休養','var(--sq)','休むか軽めに']];
+const DEF={tm:{sq:85,bp:65,dl:115},goal:{sq:120,bp:85,dl:145},start:todayStr(),cycle:1,pull:'pull',hist:[]};
+function norm(d){d=d&&typeof d==='object'?d:{};const o={...DEF,...d,tm:{...DEF.tm,...(d.tm||{})},goal:{...DEF.goal,...(d.goal||{})},hist:Array.isArray(d.hist)?d.hist.slice():[]};for(const k of KS){o.tm[k]=Number(o.tm[k])||DEF.tm[k];o.goal[k]=Number(o.goal[k])||DEF.goal[k]}o.cycle=Math.max(1,parseInt(o.cycle,10)||1);o.pull=o.pull==='lat'?'lat':'pull';if(!parseD(o.start))o.start=DEF.start;return o}
+const S={set:norm({}),sess:{},chk:{},wt:{},w:1,d:'A',view:'log',follow:true,db:null,ro:false,picked:false,gotS:false,gotX:false,gotC:false,gotW:false,flash:new Set(),pend:false,arm:false,cdirty:false,delArm:null,range:'all',condOpen:{},calM:{y:new Date().getFullYear(),m:new Date().getMonth()},calSel:todayStr()};
+const local={},timers={},wq={},mine=new Set(),wtT={};
+const sid=(c,w,d)=>`c${c}w${pad(w)}${d}`;
+const isMain=k=>!!LIFT[k];
+const nm=k=>LIFT[k]||(k==='vp'?(S.set.pull==='lat'?'ラットプルダウン':'懸垂'):ACC[k]||k);
+const all=()=>({...S.sess,...local});
+const gsum=()=>S.set.goal.sq+S.set.goal.bp+S.set.goal.dl;
+const anyDone=s=>!!(s&&s.ex&&Object.values(s.ex).some(e=>(e.sets||[]).some(t=>t.d)));
+const complete=s=>{if(!s||!s.ex)return false;const m=Object.values(s.ex).filter(e=>isMain(e.k));return m.length>0&&m.every(e=>(e.sets||[]).length>0&&e.sets.every(t=>t.d))};
+const validS=s=>s&&+s.week>=1&&+s.week<=12&&DAYS.includes(s.day);
+const wide=()=>matchMedia('(min-width:980px)').matches;
+const soreSum=c=>PARTS.reduce((a,[p])=>a+(+((c&&c.sore)||{})[p]||0),0);
+
+function plan(w,d){
+  if(w===12)return{ph:TEST,pi:2,list:TEST.d[d].map(e=>({...e,test:e.p==='T',pct:e.p==='T'?null:e.p[0]}))};
+  const pi=Math.min(2,Math.floor((w-1)/4)),wi=(w-1)%4,ph=PH[pi];
+  return{ph,pi,list:ph.d[d].map(e=>({...e,test:false,pct:Array.isArray(e.p)?e.p[wi]:null}))};
+}
+function cycleBest(k){let b=0;for(const s of Object.values(all())){if(!s||s.cycle!==S.set.cycle||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.k!==k)continue;for(const t of e.sets||[])if(t.d){const v=e1(+t.w,+t.r);if(v>b)b=v}}}return b}
+function chkBest(k){let b=0;for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<S.set.start)continue;const l=c.lifts[k];if(l){const v=e1(+l.w,+l.r);if(v>b)b=v}}return b}
+const est=k=>Math.max(S.set.tm[k],cycleBest(k),chkBest(k));
+function lastAcc(name,excl){let best=null;for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.n!==name)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r}}}}return best}
+function curWeek(){const st=parseD(S.set.start),t=parseD(todayStr());if(!st)return 1;const diff=Math.round((t-st)/864e5);return Math.min(12,Math.max(1,Math.floor(diff/7)+1))}
+function nextDay(w){const A=all();for(const d of DAYS)if(!complete(A[sid(S.set.cycle,w,d)]))return d;return 'C'}
+function wtList(){const o={};for(const c of Object.values(S.chk))if(c&&+c.bw>0&&parseD(c.date))o[c.date]=+c.bw;for(const w of Object.values(S.wt))if(w&&+w.kg>0&&parseD(w.date))o[w.date]=+w.kg;return Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1).map(([date,kg])=>({date,kg,t:parseD(date).getTime(),v:kg}))}
+const bwOn=d=>{const w=S.wt[d];if(w&&+w.kg>0)return +w.kg;const c=S.chk[d];return c&&+c.bw>0?+c.bw:null};
+const chkList=()=>Object.values(S.chk).filter(c=>c&&parseD(c.date)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const condList=()=>Object.values(all()).filter(s=>s&&s.cond&&+s.cond.fat>0&&parseD(s.date)).sort((a,b)=>tkey(a).localeCompare(tkey(b)));
+function tops(s){return Object.values(s.ex||{}).filter(e=>isMain(e.k)).map(e=>{const d=(e.sets||[]).filter(t=>t.d);if(!d.length)return '';return `${TAG[e.k]} ${fmt(Math.max(...d.map(t=>+t.w||0)))}kg・${d.length}セット`}).filter(Boolean).join(' / ')}
+function condText(c){if(!c||!c.fat)return '';return `疲労${c.fat}/5${+c.sleep>0?`・睡眠${fmt(c.sleep)}h`:''}${PARTS.filter(([p])=>+(c.sore||{})[p]>0).map(([p,n])=>`・${n}${c.sore[p]}`).join('')}${c.pain?'・関節痛あり':''}`}
+
+function model(w,d){
+  const c=S.set.cycle,id=sid(c,w,d),P=plan(w,d),sv=all()[id];
+  const ex=P.list.map((e,i)=>{
+    const key=i+'_'+e.k,main=isMain(e.k),name=nm(e.k);
+    let tw=null,tws=null;
+    if(main){if(e.test){const b=est(e.k);tws=ATT.map(a=>rnd(b*a/100))}else tw=rnd(S.set.tm[e.k]*e.pct/100)}
+    const last=main?null:lastAcc(name,id),se=sv&&sv.ex&&sv.ex[key];
+    const rr=typeof e.r==='number'?e.r:(parseInt(e.r,10)||null);
+    const sets=se&&Array.isArray(se.sets)?se.sets.map(t=>({w:t.w??null,r:t.r??null,d:!!t.d})):Array.from({length:e.s},(_,j)=>({w:main?(tws?tws[j]:tw):(last?last.w:null),r:main?e.r:rr,d:false}));
+    return{...e,key,main,name,tw,tws,last,sets};
+  });
+  return{id,c,P,ex,sv};
+}
+function editable(){
+  const m=model(S.w,S.d);
+  if(!local[m.id]){const sv=m.sv;local[m.id]={cycle:m.c,week:S.w,day:S.d,date:(sv&&sv.date)||todayStr(),note:(sv&&sv.note)||'',cond:(sv&&sv.cond)||null,ts:(sv&&sv.ts)||0,ex:Object.fromEntries(m.ex.map(e=>[e.key,{k:e.k,n:e.name,sets:e.sets.map(t=>({...t}))}]))}}
+  return{m,doc:local[m.id]};
+}
+
+function status(s,t){$('#sync').dataset.s=s;$('#synct').textContent=t}
+async function write(path,d){
+  if(!S.db||S.ro){status('err',S.ro?'閲覧のみ：保存できません':'未接続：この端末の変更は保存されていません');return false}
+  status('busy','保存中…');
+  for(let n=0;n<2;n++){
+    try{await S.db.doc(path).set(d);status('ok',(S.mode==='local'?'保存済み ':'同期済み ')+hm(new Date()));return true}
+    catch(e){const c=e&&e.code;
+      if(c==='unavailable'&&n===0){await new Promise(r=>setTimeout(r,600+Math.random()*900));continue}
+      if(c==='invalid_argument'){S.ro=true;status('err','保存できません（権限がありません）')}
+      else if(c==='quota_exceeded')status('err','保存容量の上限です。古い記録を減らしてください');
+      else status('err','保存に失敗しました。通信を確認してください');
+      return false}
+  }
+  return false;
+}
+async function pushDoc(path,data){const q=wq[path]||(wq[path]={busy:false,next:null});q.next=data;if(q.busy)return;q.busy=true;while(q.next){const d=q.next;q.next=null;await write(path,d)}q.busy=false}
+async function delDoc(path){if(!S.db||S.ro){status('err','この端末では削除できません');return}try{await S.db.doc(path).delete();status('ok','削除しました '+hm(new Date()))}catch(e){status('err','削除に失敗しました')}}
+function flushSess(id){const d=local[id];if(!d)return;d.ts=Date.now();mine.add(d.ts);pushDoc('sessions/'+id,JSON.parse(JSON.stringify(d)))}
+function queue(id,now){clearTimeout(timers[id]);delete timers[id];if(now){flushSess(id);return}timers[id]=setTimeout(()=>{delete timers[id];flushSess(id)},500)}
+function setWeight(date,val){
+  if(!parseD(date))return;const kg=num(val);clearTimeout(wtT[date]);
+  if(kg>0)S.wt[date]={date,kg,ts:Date.now()};else delete S.wt[date];
+  wtT[date]=setTimeout(()=>{delete wtT[date];if(kg>0)pushDoc('weights/'+date,{date,kg,ts:Date.now()});else delDoc('weights/'+date)},700);
+  renderAll();
+}
+
+function plates(w){let side=(w-20)/2;const list=[];if(!(side>0))return{list,rest:0};for(const [p] of PL)while(side>=p-1e-9){list.push(p);side-=p}return{list,rest:Math.round(side*100)/100}}
+function loadHTML(w){
+  const {list,rest}=plates(w);
+  const bb=`<span class="bb" aria-hidden="true"><i class="sh"></i><i class="cl"></i>${list.map(p=>{const q=PL.find(z=>z[0]===p);return `<i class="pl" style="--t:${q[2]}px;--h:${q[3]}px;--pc:${q[1]}"></i>`}).join('')}<i class="tp"></i></span>`;
+  return `<div class="load">${bb}<span>片側 ${list.length?list.join(' + ')+' kg':'プレートなし'}${rest?`（+${rest}kg 足りず）`:''}<br>バー20kg込み</span></div>`;
+}
+function exHTML(e,id){
+  const c=e.main?`var(--${e.k})`:'var(--acc)',dn=e.sets.filter(t=>t.d).length,bw=e.k==='vp'&&S.set.pull==='pull';
+  const sch=e.main?(e.test?`3試技 · 推定1RMの${ATT.join('% / ')}%`:`${e.s}×${e.r} · ${e.pct}%`):`${e.s}×${e.r}${bw?'（重量欄は加重分。自重は空欄）':''}`;
+  const big=e.main?(e.test?e.tws[2]:e.tw):null;
+  const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
+  const pw=e.main?(e.test?e.tws[0]:e.tw):null;
+  const rows=e.sets.map((t,i)=>`<li class="set${t.d?' d':''}"><span class="no">${e.test?(['1st','2nd','3rd'][i]||i+1):i+1}</span><input id="w-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" value="${t.w==null?'':esc(t.w)}" placeholder="${bw?'自重':'kg'}" aria-label="${esc(e.name)} ${i+1}セット目の重量"><span class="u">kg ×</span><input id="r-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" value="${t.r==null?'':esc(t.r)}" placeholder="回" aria-label="${esc(e.name)} ${i+1}セット目の回数"><button class="ck" data-k="${e.key}" data-i="${i}" aria-pressed="${t.d}" aria-label="${esc(e.name)} ${i+1}セット目を完了">${CK}</button></li>`).join('');
+  return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.main?`<span class="tag">${TAG[e.k]}</span>`:''}${esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<ol class="sets">${rows}</ol><div class="exf"><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
+}
+function advise(c,m){
+  if(!c||!c.fat)return null;
+  const so=c.sore||{},f=+c.fat||0,sl=+c.sleep||0,msgs=[];let lv=0;
+  const strong=PARTS.filter(([p])=>(+so[p]||0)>=3).length;
+  if(c.pain){lv=2;msgs.push('関節や腱の痛みは筋肉痛とは別。痛む動きは中止し、痛みの出ない種目や重量に替える。数日続くなら整形外科へ。')}
+  if(f>=5||strong>=2){lv=3;msgs.push('今日は休むか、メイン種目を予定の半分のセット・−10%で軽く動かすだけに。')}
+  else{
+    if(f>=4||(sl>0&&sl<6)){lv=Math.max(lv,1);msgs.push(`${f>=4?'疲労感が強い':'睡眠が6時間未満'}ので、メイン種目を−5%にして各セットの余力を1回多めに。`)}
+    const seen=new Set();
+    for(const e of m.ex){if(!e.main||!e.tw||seen.has(e.k))continue;seen.add(e.k);const hit=USE[e.k].filter(p=>(+so[p]||0)>=2);if(hit.length){lv=Math.max(lv,1);msgs.push(`${LIFT[e.k]}：${hit.map(p=>PART[p]).join('・')}の筋肉痛が強め。${fmt(e.tw)}kg→${fmt(rnd(e.tw*.95))}kgに下げるか、セットを1〜2減らす。アップは長めに。`)}}
+  }
+  if(!msgs.length)msgs.push(PARTS.some(([p])=>+so[p]>=1)?'予定どおりでOK。軽い筋肉痛はアップで体を温めると和らぐことが多い。':'予定どおりでOK。');
+  return{lv,msgs};
+}
+function condHTML(m){
+  const c=(m.sv&&m.sv.cond)||{},so=c.sore||{},ad=advise(c,m),open=S.condOpen[m.id]??!c.fat;
+  const chip=(f,v,lab,on)=>`<button type="button" data-cf="${f}" data-v="${v}" aria-pressed="${on}">${lab}</button>`;
+  return `<details class="cond" id="condd"${open?' open':''} style="--lc:${ad?LV[ad.lv][1]:'var(--mute)'}"><summary>今日のコンディション${ad?` <span class="lv">${LV[ad.lv][0]}</span>`:''}<span class="sum">${esc(condText(c)||'未入力')}</span></summary><div class="cbody">
+<div class="crc"><span class="lb">疲労感</span><div class="chips" style="--n:5">${[1,2,3,4,5].map(v=>chip('fat',v,v,+c.fat===v)).join('')}</div></div>
+<p class="small mute" style="margin:-2px 0 2px calc(4.6em + 8px)">${c.fat?esc(FAT[c.fat]):'1 元気 〜 5 限界'}</p>
+<div class="crc"><label class="lb" for="cd-sleep">睡眠</label><div style="display:flex;gap:8px;align-items:center"><input id="cd-sleep" inputmode="decimal" autocomplete="off" value="${c.sleep==null?'':esc(c.sleep)}" placeholder="7" style="width:6em;text-align:right"><span class="small mute">時間</span></div></div>
+<p class="small mute" style="margin:6px 0 0">筋肉痛</p>
+${PARTS.map(([p,n])=>`<div class="crc"><span class="lb">${n}</span><div class="chips" style="--n:4">${SORE.map((l,v)=>chip('sore.'+p,v,l,(+so[p]||0)===v)).join('')}</div></div>`).join('')}
+<div class="crc"><span class="lb">関節痛</span><div class="chips" style="--n:2">${chip('pain',0,'なし',!c.pain)}${chip('pain',1,'あり',!!c.pain)}</div></div>
+${ad?`<div class="adv"><b>${LV[ad.lv][2]}</b><ul>${ad.msgs.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'<p class="small mute" style="margin:4px 0 0">疲労感を選ぶと、今日の重量調整の目安が出ます。</p>'}
+</div></details>`;
+}
+
+function renderRib(){
+  const A=all(),c=S.set.cycle,cw=curWeek();
+  $('#rib').innerHTML=PH.map(p=>`<span class="ph">${esc(p.n)}</span>`).join('')+Array.from({length:12},(_,i)=>{const w=i+1,n=DAYS.filter(d=>anyDone(A[sid(c,w,d)])).length;return `<button data-w="${w}" class="p${Math.floor(i/4)}${w===cw?' now':''}" aria-current="${w===S.w}" aria-label="第${w}週 ${n}/3回実施${w===cw?'（今週）':''}"><b>${w}</b><span class="pips">${[0,1,2].map(j=>`<i${j<n?' class="on"':''}></i>`).join('')}</span></button>`}).join('');
+  $('#cyc').textContent=`第${c}サイクル`;
+}
+function renderLog(){
+  const m=model(S.w,S.d),A=all(),date=(m.sv&&m.sv.date)||todayStr();
+  $('#days').innerHTML=DAYS.map(d=>{const st=A[sid(m.c,S.w,d)],tag=complete(st)?'完了':anyDone(st)?'途中':'';return `<button data-day="${d}" aria-pressed="${d===S.d}">Day ${d}${tag?`<small> ${tag}</small>`:''}</button>`}).join('')+`<button id="follow" class="fol" aria-pressed="${S.follow}" title="他の端末で記録中のセッションに自動で切り替えます">ライブ追従 ${S.follow?'ON':'OFF'}</button>`;
+  $('#stitle').innerHTML=`W${S.w} · Day ${S.d}<span>${esc(m.P.ph.n)}</span>`;
+  $('#srpe').textContent=m.P.ph.rpe;
+  $('#sdate').value=date;
+  const b=bwOn(date);$('#sbw').value=b==null?'':b;
+  $('#snote').value=(m.sv&&m.sv.note)||'';
+  $('#condw').innerHTML=condHTML(m);
+  $('#exl').innerHTML=m.ex.map(e=>exHTML(e,m.id)).join('');
+  S.flash.clear();
+}
+function fatigueHTML(){
+  const cl=condList();if(!cl.length)return '<p class="small mute" style="margin:0">記録タブの「今日のコンディション」に疲労感・睡眠・筋肉痛を入れると、ここに傾向とデロードの目安が出ます。</p>';
+  const last=cl.slice(-3),avg=(a,f)=>a.length?a.reduce((s,v)=>s+f(v),0)/a.length:null;
+  const fa=avg(last,s=>+s.cond.fat),so=avg(last,s=>soreSum(s.cond)),sl=avg(last.filter(s=>+s.cond.sleep>0),s=>+s.cond.sleep);
+  let lv=0,msg='回復は順調。このまま予定どおり進めましょう。';
+  if(last.length>=3&&last.every(s=>+s.cond.fat>=4)){lv=3;msg='疲労4以上が3回続いています。次の1週間はデロード（重量−10%・セット数を半分）に。'}
+  else if(last.some(s=>s.cond.pain)){lv=2;msg='関節痛の記録があります。痛む動きを避け、続くようなら専門家に相談を。'}
+  else if(fa>=3.5||so>=6||(sl!=null&&sl<6)){lv=1;msg='疲労が溜まり気味。睡眠と食事を優先し、各セットの余力を1回多めに。'}
+  const r=(n,v,max,u,c)=>`<div class="row" style="--c:${c}"><span>${n}</span><span class="bar"><i style="width:${Math.min(100,v/max*100).toFixed(0)}%"></i></span><span class="v"><b>${fmt(Math.round(v*10)/10)}</b>${u}</span></div>`;
+  return `${r('疲労感',fa,5,' / 5','var(--sq)')}${r('筋肉痛の合計',so,18,' / 18','var(--dl)')}${sl!=null?r('睡眠',sl,9,' 時間','var(--bp)'):''}<p class="small mute" style="margin:2px 0 8px">直近${last.length}回の平均</p><div class="adv" style="--lc:${LV[lv][1]}"><span class="lv">${LV[lv][0]}</span> ${esc(msg)}</div>`;
+}
+function renderProgress(){
+  const cur={};KS.forEach(k=>cur[k]=est(k));
+  const tot=KS.reduce((a,k)=>a+cur[k],0),g=gsum();
+  $('#tot').textContent=fmt(Math.round(tot*2)/2);$('#goal').textContent=fmt(g);
+  $('#rest').textContent=tot>=g?'目標達成':`あと ${fmt(Math.round((g-tot)*2)/2)}kg`;
+  $('#stk').innerHTML=KS.map(k=>`<i style="width:${Math.min(100,cur[k]/g*100).toFixed(2)}%;background:var(--${k})" title="${LIFT[k]} ${fmt(cur[k])}kg"></i>`).join('');
+  $('#lifts').innerHTML=KS.map(k=>`<div class="row" style="--c:var(--${k})"><span>${LIFT[k]}</span><span class="bar"><i style="width:${Math.min(100,cur[k]/S.set.goal[k]*100).toFixed(1)}%"></i></span><span class="v"><b>${fmt(Math.round(cur[k]*2)/2)}</b> / ${fmt(S.set.goal[k])}kg</span></div>`).join('');
+  const wl=wtList(),lb=wl[wl.length-1];
+  $('#bwline').textContent=(lb?`朝の体重 ${fmt(lb.kg)}kg（${fmtD(lb.date)}）・体重比 ${(tot/lb.kg).toFixed(2)}倍。`:'朝の体重は記録タブ・カレンダーで入力できます。')+'トータルは1RM設定と、このサイクルの記録・現在地からの推定1RMの高い方。';
+  $('#fatigue').innerHTML=fatigueHTML();
+  const w=S.w,c=S.set.cycle,A=all(),pl={sq:0,bp:0,dl:0},dn={sq:0,bp:0,dl:0};
+  for(const d of DAYS){plan(w,d).list.forEach(e=>{if(isMain(e.k))pl[e.k]+=e.s});const s=A[sid(c,w,d)];if(s&&s.ex)for(const e of Object.values(s.ex))if(isMain(e.k))dn[e.k]+=(e.sets||[]).filter(t=>t.d).length}
+  const ph=plan(w,'A').ph;
+  $('#vtitle').textContent=`W${w}のメインセット数`;
+  $('#vol').innerHTML=KS.map(k=>`<div class="row" style="--c:var(--${k})"><span>${LIFT[k]}</span><span class="bar"><i style="width:${pl[k]?Math.min(100,dn[k]/pl[k]*100):0}%"></i></span><span class="v"><b>${dn[k]}</b> / ${pl[k]}セット</span></div>`).join('')+(w<12?`<p class="small mute" style="margin:6px 0 0">${esc(ph.n)}の目安：スクワット週${ph.vol.sq}・ベンチ週${ph.vol.bp}・デッド週${ph.vol.dl}セット</p>`:'<p class="small mute" style="margin:6px 0 0">テスト週は調整のためセット数を減らしています。</p>');
+  const rs=Object.values(A).filter(s=>anyDone(s)).sort((a,b)=>tkey(b).localeCompare(tkey(a))).slice(0,6);
+  $('#recent').innerHTML=rs.length?rs.map(s=>{const ct=condText(s.cond),b=bwOn(s.date);return `<li><b>${esc(fmtD(s.date))}</b> <span class="mute">W${esc(s.week)}·Day ${esc(s.day)}${b?` ・ 体重${esc(fmt(b))}kg`:''}</span><br>${esc(tops(s)||'補助種目のみ')}${ct?`<br><small>${esc(ct)}</small>`:''}</li>`}).join(''):'<li class="mute">まだ記録がありません。セットの✓を押すと、ここと他の端末に即座に反映されます。</li>';
+}
+
+function totalPts(cl){const last={},out=[];for(const c of cl){let ch=false;for(const k of KS){const l=c.lifts&&c.lifts[k];const v=l?e1(+l.w,+l.r):0;if(v){last[k]=v;ch=true}}if(ch&&KS.every(k=>last[k]))out.push({t:parseD(c.date).getTime(),v:Math.round(KS.reduce((a,k)=>a+last[k],0)*10)/10})}return out}
+const inRange=t=>{const n={m1:30,m3:90}[S.range];return !n||t>=Date.now()-n*864e5};
+function niceStep(span){for(const s of [0.5,1,2,5,10,20,25,50,100])if(span/s<=6)return s;return 200}
+function lineChart(svg,ser,o){
+  if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  ser=ser.map(s=>({...s,pts:s.pts.filter(p=>inRange(p.t))}));
+  const pts=ser.flatMap(s=>s.pts);
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">${esc(o.empty)}</text>`;return}
+  const D=864e5,m={l:42,r:W<520?62:84,t:14,b:26},goals=o.goals||[];
+  let t0=Math.min(...pts.map(p=>p.t)),t1=Math.max(...pts.map(p=>p.t));if(t1-t0<7*D){const c=(t0+t1)/2;t0=c-3.5*D;t1=c+3.5*D}
+  const vals=pts.map(p=>p.v).concat(goals.map(g=>g.v));let lo=Math.min(...vals),hi=Math.max(...vals);const span=Math.max(hi-lo,o.minSpan||10),step=niceStep(span*1.25);
+  let v0=Math.max(0,Math.floor((lo-span*.12)/step)*step),v1=Math.ceil((hi+span*.12)/step)*step;if(v1<=v0)v1=v0+step;
+  const X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-v0)/(v1-v0)*(H-m.t-m.b),lbl=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+  let g='';
+  for(let v=v0;v<=v1+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${m.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v)}</text>`;
+  g+=`<text x="${m.l}" y="${H-6}" font-size="12" fill="var(--mute)">${lbl(t0)}</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${lbl(t1)}</text>`;
+  for(const gl of goals)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(gl.v).toFixed(1)}" y2="${Y(gl.v).toFixed(1)}" stroke="${gl.c}" stroke-dasharray="5 5" stroke-width="1.5" opacity=".8"/><text x="${m.l+6}" y="${(Y(gl.v)-5).toFixed(1)}" font-size="12" fill="${gl.c}">目標 ${esc(gl.label)}</text>`;
+  const labs=[];
+  for(const s of ser){const a=s.pts;if(!a.length)continue;const r=a.length>40?2:3.5;g+=`<path d="${a.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round"/>`+a.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${r}" fill="${s.c}"/>`).join('');const l=a[a.length-1];labs.push({c:s.c,y:Y(l.v)+4,t:`${s.label?s.label+' ':''}${fmt(l.v)}`})}
+  labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+  for(const l of labs)g+=`<text x="${W-m.r+8}" y="${l.y.toFixed(1)}" font-size="13" font-weight="700" fill="${l.c}">${esc(l.t)}</text>`;
+  svg.innerHTML=g;
+}
+function series(){const o={sq:{},bp:{},dl:{}};for(const s of Object.values(all())){const d=parseD(s&&s.date);if(!d||!s.ex)continue;const t=d.getTime();for(const e of Object.values(s.ex)){if(!isMain(e.k))continue;for(const q of e.sets||[])if(q.d&&+q.w>0)o[e.k][t]=Math.max(o[e.k][t]||0,+q.w)}}const r={};for(const k of KS)r[k]=Object.entries(o[k]).map(([t,v])=>({t:+t,v})).sort((a,b)=>a.t-b.t);return r}
+function drawCharts(){
+  const cl=chkList(),T=c=>parseD(c.date).getTime();
+  lineChart($('#g-bw'),[{c:'var(--ink)',label:'',pts:wtList()}],{empty:'朝の体重を記録すると表示されます',minSpan:4});
+  lineChart($('#g-tot'),[{c:'var(--ink)',label:'',pts:totalPts(cl)}],{goals:[{v:gsum(),c:'var(--mute)',label:fmt(gsum())}],empty:'3種目の現在地を記録すると表示されます'});
+  lineChart($('#g-1rm'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:cl.map(c=>{const l=c.lifts&&c.lifts[k],v=l?e1(+l.w,+l.r):0;return v?{t:T(c),v:Math.round(v*10)/10}:null}).filter(Boolean)})),{goals:KS.map(k=>({v:S.set.goal[k],c:`var(--${k})`,label:`${TAG[k]} ${fmt(S.set.goal[k])}`})),empty:'「現在地」タブで記録すると表示されます'});
+  const sr=series();lineChart($('#g-top'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:sr[k]})),{empty:'記録タブでセットを✓すると表示されます'});
+}
+function renderHeat(){
+  const cl=condList().filter(s=>inRange(parseD(s.date).getTime())).slice(-30);
+  if(!cl.length){$('#heat').innerHTML='<p class="small mute" style="margin:0">記録タブの「今日のコンディション」を入れると、ここに並びます。</p>';return}
+  const BG=['var(--card)','color-mix(in srgb,var(--sq) 22%,var(--card))','color-mix(in srgb,var(--sq) 45%,var(--card))','color-mix(in srgb,var(--sq) 72%,var(--card))'];
+  const rows=[['疲労感',s=>+s.cond.fat||0,v=>v<=2?0:v-2,v=>v||''],['睡眠',s=>+s.cond.sleep||0,v=>!v?0:v>=7?0:v>=6?1:v>=5?2:3,v=>v?fmt(v):''],...PARTS.map(([p,n])=>[n,s=>+((s.cond.sore||{})[p])||0,v=>Math.min(3,v),v=>v||''])];
+  $('#heat').innerHTML=`<table class="heat"><thead><tr><th></th>${cl.map(s=>{const d=parseD(s.date);return `<th>${d.getMonth()+1}/${d.getDate()}<br><small>${esc(s.day)}</small></th>`}).join('')}</tr></thead><tbody>${rows.map(([n,g,b,t])=>`<tr><th>${n}</th>${cl.map(s=>{const v=g(s);return `<td style="background:${BG[b(v)]}">${esc(t(v))}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderGraphs(){
+  document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.range)));
+  const wl=wtList(),wr=wl.filter(p=>inRange(p.t)),lb=wl[wl.length-1],tp=totalPts(chkList()).filter(p=>inRange(p.t)),tot=KS.reduce((a,k)=>a+est(k),0);
+  const sg=v=>(v>0?'+':v<0?'−':'±')+fmt(Math.abs(Math.round(v*10)/10));
+  const st=[['朝の体重',lb?fmt(lb.kg)+'<small> kg</small>':'—',lb?fmtD(lb.date):'未記録'],['体重の変化',wr.length>1?sg(wr[wr.length-1].kg-wr[0].kg)+'<small> kg</small>':'—',wr.length>1?`${fmtD(wr[0].date)}から`:'2日分以上で表示'],['トータルの伸び',tp.length>1?sg(tp[tp.length-1].v-tp[0].v)+'<small> kg</small>':'—',tp.length>1?'現在地の記録から':'現在地2回以上で表示'],['体重比',lb?(tot/lb.kg).toFixed(2)+'<small> 倍</small>':'—','推定トータル÷体重']];
+  $('#gstats').innerHTML=st.map(([a,b,c])=>`<div class="stat"><span>${a}</span><b>${b}</b><span>${esc(c)}</span></div>`).join('');
+  renderHeat();drawCharts();
+}
+
+function calcForm(){
+  const lifts={},bw=num($('#c-bw').value);let sum=0,n=0;
+  for(const k of KS){const w=num($('#c-'+k+'-w').value),r=num($('#c-'+k+'-r').value),el=$('#c-'+k+'-e');
+    if(w>0&&r>=1&&r<=10&&Number.isInteger(r)){const v=e1(w,r);lifts[k]={w,r};sum+=v;n++;el.textContent=fmt(Math.round(v*2)/2)}
+    else el.textContent=w>0&&r>10?'10回以下':'—'}
+  $('#c-tot').textContent=n?fmt(Math.round(sum*2)/2):'—';
+  $('#c-totl').textContent=n&&n<3?`推定（${n}種目）`:'推定トータル';
+  $('#c-ratio').textContent=n===3&&bw>0?`体重比 ${(sum/bw).toFixed(2)}倍`:'';
+  return{date:$('#c-date').value,bw,lifts,note:$('#c-note').value.trim().slice(0,500)};
+}
+function showApply(f){const has=f&&Object.keys(f.lifts).length;$('#c-applyw').hidden=!has;if(has)$('#c-applyd').textContent='プログラムの基準：'+KS.map(k=>`${TAG[k]} ${fmt(S.set.tm[k])}→${f.lifts[k]?fmt(Math.max(20,Math.floor(e1(f.lifts[k].w,f.lifts[k].r)/2.5)*2.5)):fmt(S.set.tm[k])}`).join(' / ')+'kg（推定1RMを2.5kg単位で切り捨て）'}
+function loadCheckin(date){const c=S.chk[date];$('#c-date').value=date;const b=bwOn(date);$('#c-bw').value=b==null?'':b;for(const k of KS){const l=c&&c.lifts&&c.lifts[k];$('#c-'+k+'-w').value=l?l.w:'';$('#c-'+k+'-r').value=l?l.r:''}$('#c-note').value=(c&&c.note)||'';S.cdirty=false;showApply(calcForm())}
+function renderNow(){
+  const cl=chkList().reverse();
+  $('#c-hist').innerHTML=`<thead><tr><th>日付</th><th>体重</th><th>SQ</th><th>BP</th><th>DL</th><th>合計</th></tr></thead><tbody>${cl.length?cl.map(c=>{let sum=0,n=0;const cells=KS.map(k=>{const l=c.lifts&&c.lifts[k],v=l?e1(+l.w,+l.r):0;if(v){sum+=v;n++}return `<td>${v?`<b>${fmt(Math.round(v*2)/2)}</b><br><small>${esc(fmt(l.w))}×${esc(l.r)}</small>`:'—'}</td>`}).join(''),b=bwOn(c.date);return `<tr><td><b>${esc(fmtD(c.date))}</b><br><button type="button" data-del="${esc(c.date)}">${S.delArm===c.date?'本当に削除':'削除'}</button></td><td>${b?esc(fmt(b)):'—'}</td>${cells}<td>${n===3?`<b>${fmt(Math.round(sum*2)/2)}</b>`:'—'}</td></tr>`}).join(''):'<tr><td colspan="6" class="mute">まだ記録がありません</td></tr>'}</tbody>`;
+}
+
+function renderCalGrid(){
+  const {y,m}=S.calM,days=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,td=todayStr(),by={};
+  for(const s of Object.values(all()))if(s&&s.date&&anyDone(s))(by[s.date]||(by[s.date]=[])).push(s);
+  $('#calm').textContent=`${y}年${m+1}月`;
+  let h='',cnt=0;const mw=[];
+  for(let i=0;i<lead;i++)h+='<span class="cd emp"></span>';
+  for(let d=1;d<=days;d++){const ds=`${y}-${pad(m+1)}-${pad(d)}`,ls=(by[ds]||[]).sort((a,b)=>String(a.day).localeCompare(String(b.day))),kg=bwOn(ds);cnt+=ls.length;if(kg)mw.push(kg);
+    h+=`<button class="cd${ds===td?' today':''}" data-date="${ds}" aria-pressed="${ds===S.calSel}" aria-label="${m+1}月${d}日${esc(ls.map(s=>` Day ${s.day}${complete(s)?'完了':'途中'}`).join(''))}${kg?` 体重${fmt(kg)}kg`:''}"><span class="dn">${d}</span><span class="dchips">${ls.map(s=>`<i class="dc${complete(s)?'':' part'}">${esc(s.day)}</i>`).join('')}</span>${kg?`<span class="dw">${fmt(kg)}</span>`:''}</button>`}
+  const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)h+='<span class="cd emp"></span>';
+  $('#cgrid').innerHTML=h;
+  $('#msum').textContent=`${m+1}月：トレーニング ${cnt}回${mw.length>1?` ・ 朝の体重 ${fmt(mw[0])} → ${fmt(mw[mw.length-1])}kg`:mw.length?` ・ 朝の体重 ${fmt(mw[0])}kg`:''}`;
+}
+function renderCalDetail(){
+  const ds=S.calSel,d=parseD(ds);if(!d)return;
+  $('#cdt').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`;
+  const b=bwOn(ds);$('#cal-bw').value=b==null?'':b;
+  const ls=Object.entries(all()).filter(([,s])=>s&&s.date===ds&&validS(s)&&(anyDone(s)||(s.cond&&s.cond.fat))).sort((a,b)=>String(a[1].day).localeCompare(String(b[1].day)));
+  let h=ls.map(([id,s])=>{const P=plan(+s.week,s.day),ct=condText(s.cond),cur=s.cycle===S.set.cycle;return `<div class="dses"><b>W${esc(s.week)} · Day ${esc(s.day)}</b> <span class="small mute">第${esc(s.cycle)}サイクル・${esc(P.ph.n)}・${complete(s)?'完了':anyDone(s)?'途中':'コンディションのみ'}</span><p>${esc(tops(s)||'—')}</p>${ct?`<p class="small mute">${esc(ct)}</p>`:''}${s.note?`<p class="small">${esc(s.note)}</p>`:''}${cur?`<button data-open="${esc(id)}" style="margin-top:8px">このセッションを開く</button>`:''}</div>`}).join('');
+  const ck=S.chk[ds];
+  if(ck&&ck.lifts&&Object.keys(ck.lifts).length)h+=`<div class="dses"><b>現在地の記録</b><p>${esc(KS.filter(k=>ck.lifts[k]).map(k=>`${TAG[k]} ${fmt(ck.lifts[k].w)}×${ck.lifts[k].r}（推定${fmt(Math.round(e1(+ck.lifts[k].w,+ck.lifts[k].r)*2)/2)}）`).join(' / '))}</p></div>`;
+  $('#cdl').innerHTML=h||'<p class="small mute" style="margin:12px 0 0">この日のトレーニング記録はありません。</p>';
+}
+
+function renderPlan(){
+  const s=S.set,cp=plan(S.w,'A').pi;
+  $('#pbase').textContent=`基準の1RM：スクワット ${fmt(s.tm.sq)} / ベンチ ${fmt(s.tm.bp)} / デッド ${fmt(s.tm.dl)}kg（合計 ${fmt(s.tm.sq+s.tm.bp+s.tm.dl)}kg）。重量は2.5kg単位、ウォームアップ別。週3回（例：月・水・金）、Day A→B→Cの順。`;
+  $('#vt').innerHTML=`<thead><tr><th>週のセット数</th>${PH.map((p,i)=>`<th>${esc(p.n)}<br><small>W${i*4+1}–${i*4+4}</small></th>`).join('')}</tr></thead><tbody>${KS.map(k=>`<tr><th>${LIFT[k]}</th>${PH.map((p,i)=>{const n=DAYS.reduce((a,d)=>a+p.d[d].filter(e=>e.k===k).reduce((b,e)=>b+e.s,0),0);return `<td class="${i===cp?'cur':''}">週${esc(p.vol[k])}<br><small>このプログラム：${n}セット${k==='sq'&&i===0?' / 8レップ':''}${k==='sq'&&i===2?' / 2〜3レップ':''}</small></td>`}).join('')}</tr>`).join('')}</tbody>`;
+  $('#phases').innerHTML=PH.map((p,pi)=>{const weeks=pi<2?[1,2,3,4].map(i=>pi*4+i):[9,10,11];
+    return `<h3>${esc(p.n)}　W${pi*4+1}–${pi*4+4}</h3><p class="small mute" style="margin:0">${esc(p.rpe)}</p><div class="dgrid">${DAYS.map(d=>`<div class="dt"><h4>Day ${d}</h4><div class="scroll"><table><thead><tr><th>種目</th>${weeks.map(w=>`<th class="n">W${w}</th>`).join('')}</tr></thead><tbody>${p.d[d].map(e=>{const main=isMain(e.k);return `<tr><td>${esc(nm(e.k))}<br><small>${e.s}×${esc(e.r)}${e.n?' · '+esc(e.n):''}</small></td>${weeks.map((w,i)=>main?`<td class="n">${fmt(rnd(s.tm[e.k]*e.p[i]/100))}<small>${e.p[i]}%</small></td>`:`<td class="n"><small>—</small></td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>`).join('')}${pi===2?`<div class="dt"><h4>W12 テスト週</h4><p class="small mute" style="margin:0 0 6px">${esc(TEST.rpe)}</p><table><tbody>${DAYS.map(d=>`<tr><th>Day ${d}</th><td>${TEST.d[d].map(e=>esc(nm(e.k))+' '+(e.p==='T'?`3試技（推定1RMの${ATT.join('/')}%）`:isMain(e.k)?`${e.s}×${e.r} ${fmt(rnd(s.tm[e.k]*e.p[0]/100))}kg`:`${e.s}×${esc(e.r)}`)).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}).join('');
+}
+function renderSettings(){const s=S.set;for(const k of KS){$('#tm-'+k).value=s.tm[k];$('#goal-'+k).value=s.goal[k]}$('#st-start').value=s.start;$('#st-pull').value=s.pull;$('#st-cycle').textContent=s.cycle;$('#goalsum').textContent=fmt(gsum())}
+function editIn(sel){const a=document.activeElement;return !!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest(sel))}
+function renderAll(){renderRib();if(!editIn('#v-log'))renderLog();renderProgress();renderCalGrid();if(!editIn('#det'))renderCalDetail();renderNow();renderGraphs();renderPlan();if(!editIn('#v-prefs'))renderSettings()}
+function rerender(){S.pend=editIn('#v-log')||editIn('#v-prefs')||editIn('#det');renderAll()}
+function jumpLatest(){let b=null;for(const s of Object.values(all()))if(s&&s.cycle===S.set.cycle&&validS(s)&&anyDone(s)&&(!b||(s.ts||0)>(b.ts||0)))b=s;if(b){S.w=+b.week;S.d=b.day}}
+const blurAct=keep=>{const a=document.activeElement;if(a&&a!==keep&&a!==document.body&&a.blur)a.blur()};
+
+const VIEWS=['log','cal','now','graphs','plan','prefs'];
+function route(){let h=location.hash.slice(1);if(h==='progress')h='graphs';S.view=VIEWS.includes(h)?h:'log';document.body.dataset.view=S.view;document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+S.view;a.setAttribute('aria-current',on?'page':'false');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});requestAnimationFrame(drawCharts)}
+addEventListener('hashchange',route);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pend&&!editIn('#v-log')&&!editIn('#v-prefs')&&!editIn('#det')){S.pend=false;renderAll()}},60));
+
+$('#exl').addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.f)return;const {m,doc}=editable();const st=doc.ex[t.dataset.k]&&doc.ex[t.dataset.k].sets[+t.dataset.i];if(!st)return;st[t.dataset.f]=num(t.value);queue(m.id)});
+$('#exl').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;blurAct(b);
+  if(b.classList.contains('ck')){const {m,doc}=editable();const st=doc.ex[b.dataset.k]&&doc.ex[b.dataset.k].sets[+b.dataset.i];if(!st)return;st.d=!st.d;queue(m.id,true)}
+  else if(b.dataset.add){const {m,doc}=editable();const ss=doc.ex[b.dataset.add].sets,l=ss[ss.length-1]||{w:null,r:null};ss.push({w:l.w,r:l.r,d:false});queue(m.id,true)}
+  else if(b.dataset.rm){const {m,doc}=editable();const ss=doc.ex[b.dataset.rm].sets;if(ss.length<=1)return;ss.pop();queue(m.id,true)}
+  else return;
+  renderAll();
+});
+$('#condw').addEventListener('click',ev=>{const b=ev.target.closest('button[data-cf]');if(!b)return;blurAct(b);const {m,doc}=editable();const c=doc.cond?{...doc.cond,sore:{...(doc.cond.sore||{})}}:{sore:{}};const f=b.dataset.cf,v=+b.dataset.v;if(f==='fat')c.fat=v;else if(f==='pain')c.pain=!!v;else if(f.startsWith('sore.'))c.sore[f.slice(5)]=v;doc.cond=c;S.condOpen[m.id]=true;queue(m.id,true);renderAll()});
+$('#condw').addEventListener('input',ev=>{if(ev.target.id!=='cd-sleep')return;const {m,doc}=editable();const c=doc.cond?{...doc.cond}:{sore:{}};c.sleep=num(ev.target.value);doc.cond=c;queue(m.id)});
+$('#condw').addEventListener('toggle',ev=>{if(ev.target.id==='condd')S.condOpen[sid(S.set.cycle,S.w,S.d)]=ev.target.open},true);
+$('#days').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='follow'){S.follow=!S.follow;if(S.follow)jumpLatest()}else{S.d=b.dataset.day;S.follow=false}renderAll()});
+$('#rib').addEventListener('click',ev=>{const b=ev.target.closest('button[data-w]');if(!b)return;S.w=+b.dataset.w;S.d=nextDay(S.w);S.follow=false;if(S.view!=='log')location.hash='#log';renderAll()});
+$('#sdate').addEventListener('change',e=>{const {m,doc}=editable();doc.date=parseD(e.target.value)?e.target.value:todayStr();queue(m.id,true);blurAct();renderAll()});
+$('#sbw').addEventListener('input',e=>setWeight($('#sdate').value||todayStr(),e.target.value));
+$('#snote').addEventListener('input',e=>{const {m,doc}=editable();doc.note=e.target.value.slice(0,2000);queue(m.id)});
+$('#setf').addEventListener('submit',ev=>{ev.preventDefault();const s=norm(S.set);for(const k of KS){const t=num($('#tm-'+k).value),g=num($('#goal-'+k).value);if(t>0)s.tm[k]=t;if(g>0)s.goal[k]=g}s.start=parseD($('#st-start').value)?$('#st-start').value:s.start;s.pull=$('#st-pull').value==='lat'?'lat':'pull';S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#setmsg').textContent=S.db&&!S.ro?'保存しました。すべての端末に反映されます。':'この端末では保存できません。';blurAct();renderAll()});
+function nextTM(){const s=all()[sid(S.set.cycle,12,'C')],o={};for(const k of KS){let best=0;if(s&&s.ex)for(const e of Object.values(s.ex))if(e.k===k)for(const t of e.sets||[])if(t.d&&+t.r>=1&&+t.w>best)best=+t.w;o[k]=best||Math.floor(est(k)/2.5)*2.5}return o}
+$('#nextc').addEventListener('click',()=>{
+  const t=nextTM();
+  if(!S.arm){S.arm=true;$('#nextmsg').textContent=`新しい1RM：SQ ${fmt(t.sq)} / BP ${fmt(t.bp)} / DL ${fmt(t.dl)}kg（合計 ${fmt(t.sq+t.bp+t.dl)}kg）。もう一度押すと第${S.set.cycle+1}サイクルを始めます。`;$('#nextc').textContent='確定して次のサイクルへ';return}
+  S.arm=false;const s=norm(S.set);s.hist=[...s.hist,{cycle:s.cycle,end:todayStr(),tm:{...s.tm}}].slice(-30);s.tm=t;s.cycle+=1;s.start=todayStr();S.set=s;S.w=1;S.d='A';
+  pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#nextc').textContent='テスト結果を反映して次のサイクルへ';$('#nextmsg').textContent=`第${s.cycle}サイクルを開始しました。`;renderAll();
+});
+$('#cform').addEventListener('input',()=>{S.cdirty=true;showApply(calcForm())});
+$('#c-date').addEventListener('change',e=>{if(S.chk[e.target.value]||bwOn(e.target.value)!=null)loadCheckin(e.target.value)});
+$('#cform').addEventListener('submit',ev=>{
+  ev.preventDefault();const f=calcForm(),msg=t=>{$('#c-msg').textContent=t};
+  if(!parseD(f.date)){msg('日付を入れてください');return}
+  const hasL=Object.keys(f.lifts).length;
+  if(!hasL&&!(f.bw>0)){msg('体重か、重量と回数（10回以下）を入れてください');return}
+  if(hasL){const doc={date:f.date,lifts:f.lifts,note:f.note,ts:Date.now()};S.chk[f.date]=doc;pushDoc('checkins/'+f.date,JSON.parse(JSON.stringify(doc)))}
+  if(f.bw>0){clearTimeout(wtT[f.date]);delete wtT[f.date];S.wt[f.date]={date:f.date,kg:f.bw,ts:Date.now()};pushDoc('weights/'+f.date,{...S.wt[f.date]})}
+  S.cdirty=false;msg(S.db&&!S.ro?`${fmtD(f.date)}の${hasL?'現在地':'体重'}を記録しました。`:'この端末では保存できません。');showApply(f);blurAct();renderAll();
+});
+$('#c-apply').addEventListener('click',()=>{const f=calcForm();if(!Object.keys(f.lifts).length)return;const s=norm(S.set);for(const k in f.lifts)s.tm[k]=Math.max(20,Math.floor(e1(f.lifts[k].w,f.lifts[k].r)/2.5)*2.5);S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#c-msg').textContent='プログラムの重量を更新しました。';showApply(f);renderAll()});
+$('#c-hist').addEventListener('click',ev=>{const b=ev.target.closest('button[data-del]');if(!b)return;const d=b.dataset.del;if(S.delArm!==d){S.delArm=d;renderNow();return}S.delArm=null;delete S.chk[d];delDoc('checkins/'+d);renderAll()});
+$('#range').addEventListener('click',ev=>{const b=ev.target.closest('button[data-r]');if(!b)return;S.range=b.dataset.r;renderGraphs()});
+const calMove=n=>{let {y,m}=S.calM;m+=n;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};renderCalGrid()};
+$('#calp').addEventListener('click',()=>calMove(-1));
+$('#caln').addEventListener('click',()=>calMove(1));
+$('#calt').addEventListener('click',()=>{const t=new Date();S.calM={y:t.getFullYear(),m:t.getMonth()};S.calSel=todayStr();renderCalGrid();renderCalDetail()});
+$('#cgrid').addEventListener('click',ev=>{const b=ev.target.closest('button[data-date]');if(!b)return;S.calSel=b.dataset.date;renderCalGrid();renderCalDetail();const det=$('#det');if(!wide()&&det.getBoundingClientRect().top>innerHeight*.75)det.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+$('#cal-bw').addEventListener('input',e=>setWeight(S.calSel,e.target.value));
+$('#cdl').addEventListener('click',ev=>{const b=ev.target.closest('button[data-open]');if(!b)return;const s=all()[b.dataset.open];if(!validS(s))return;S.w=+s.week;S.d=s.day;S.follow=false;location.hash='#log';renderAll()});
+
+function subscribe(db){
+  const tmo=setTimeout(()=>{if(!(S.gotS&&S.gotX&&S.gotC&&S.gotW))status('err','データに接続できません。通信を確認してください')},10000);
+  const fail=t=>()=>{clearTimeout(tmo);status('err',t)};
+  const ready=()=>{if(!(S.gotS&&S.gotX&&S.gotC&&S.gotW))return;clearTimeout(tmo);if(!S.picked){S.picked=true;if(S.follow){S.w=curWeek();S.d=nextDay(S.w)}}status('ok',S.mode==='local'?'この端末に保存（同期なし）':'リアルタイム同期中')};
+  db.doc('settings/main').onSnapshot(sn=>{if(sn.exists)S.set=norm(sn.data());if(!sn.metadata.fromCache&&!S.gotS){S.gotS=true;ready()}rerender()},fail('設定を読み込めません'));
+  db.collection('sessions').onSnapshot(qs=>{
+    const first=!S.gotX;let jump=null;
+    for(const ch of qs.docChanges()){
+      const id=ch.doc.id;if(ch.type==='removed'){delete S.sess[id];continue}
+      const data=ch.doc.data()||{},prev=S.sess[id];S.sess[id]=data;
+      const lq=wq['sessions/'+id];
+      if(local[id]&&!timers[id]&&!(lq&&lq.busy)&&(data.ts||0)>=(local[id].ts||0))delete local[id];
+      if(!first&&!ch.doc.metadata.hasPendingWrites&&!mine.has(data.ts)){
+        for(const k of Object.keys(data.ex||{}))if(JSON.stringify(prev&&prev.ex&&prev.ex[k])!==JSON.stringify(data.ex[k]))S.flash.add(id+':'+k);
+        if(data.cycle===S.set.cycle&&validS(data))jump=data;
+      }
+    }
+    if(jump){status('ok','他の端末から更新 '+hm(new Date()));if(S.follow){S.w=+jump.week;S.d=jump.day}}
+    if(!qs.metadata.fromCache&&!S.gotX){S.gotX=true;ready()}
+    rerender();
+  },fail('記録を読み込めません'));
+  db.collection('checkins').onSnapshot(qs=>{
+    for(const ch of qs.docChanges()){const id=ch.doc.id;if(ch.type==='removed')delete S.chk[id];else S.chk[id]=ch.doc.data()||{}}
+    const firstC=!S.gotC;if(!qs.metadata.fromCache&&!S.gotC){S.gotC=true;ready()}
+    if(firstC&&!S.cdirty&&!editIn('#v-now'))loadCheckin($('#c-date').value||todayStr());
+    rerender();
+  },fail('現在地の記録を読み込めません'));
+  db.collection('weights').onSnapshot(qs=>{
+    for(const ch of qs.docChanges()){const id=ch.doc.id;if(wtT[id])continue;if(ch.type==='removed')delete S.wt[id];else S.wt[id]=ch.doc.data()||{}}
+    const firstW=!S.gotW;if(!qs.metadata.fromCache&&!S.gotW){S.gotW=true;ready()}
+    if(firstW&&!S.cdirty&&!editIn('#v-now'))loadCheckin($('#c-date').value||todayStr());
+    rerender();
+  },fail('体重の記録を読み込めません'));
+}
+
+const ro=new ResizeObserver(()=>drawCharts());document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+/* ---- storage: Firebase (sync code, no sign-in) or this device only ---- */
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const CFG=window.BIG3_FIREBASE,hasCfg=!!(CFG&&CFG.apiKey&&CFG.projectId);
+const KRE=/^[A-Za-z0-9]{20,64}$/,KCH='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const newKey=()=>{const a=new Uint8Array(22);crypto.getRandomValues(a);return Array.from(a,b=>KCH[b%KCH.length]).join('')};
+const syncURL=()=>location.origin+location.pathname+'?k='+S.key;
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+function syncKey(){
+  const q=new URLSearchParams(location.search).get('k');let k=null;
+  if(q&&KRE.test(q)){k=q;lsSet('big3:key',q)}else{k=lsGet('big3:key');if(!k||!KRE.test(k)){k=newKey();lsSet('big3:key',k)}}
+  try{history.replaceState(null,'',location.pathname+'?k='+k+location.hash)}catch(e){}
+  return k;
+}
+function fireDB(key){
+  firebase.initializeApp(CFG);const fs=firebase.firestore();
+  try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  const base='u/'+key+'/',MAPC={'permission-denied':'invalid_argument','invalid-argument':'invalid_argument','unavailable':'unavailable','deadline-exceeded':'unavailable','resource-exhausted':'quota_exceeded'};
+  const wE=e=>({code:MAPC[e&&e.code]||'unavailable',message:String((e&&e.message)||e)});
+  const wP=p=>p.catch(e=>{throw wE(e)});
+  const sub=r=>(n,er)=>r.onSnapshot({includeMetadataChanges:true},n,e=>er&&er(wE(e)));
+  return{doc:p=>{const r=fs.doc(base+p);return{set:d=>wP(r.set(d)),delete:()=>wP(r.delete()),onSnapshot:sub(r)}},collection:p=>{const r=fs.collection(base+p);return{onSnapshot:sub(r)}}};
+}
+function localDB(){
+  const LK='big3:data';let store={};try{store=JSON.parse(lsGet(LK)||'{}')||{}}catch(e){store={}}
+  const subs=[],md={fromCache:false,hasPendingWrites:false};
+  const save=()=>{if(!lsSet(LK,JSON.stringify(store)))throw{code:'quota_exceeded',message:'storage'}};
+  const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>store[p]?JSON.parse(JSON.stringify(store[p])):undefined,metadata:md});
+  const inCol=(c,k)=>k.startsWith(c+'/')&&k.split('/').length===c.split('/').length+1;
+  const fire=(p,type)=>{for(const s of subs){if(s.doc&&s.path===p)s.n(snap(p));if(!s.doc&&inCol(s.path,p)){const d=type==='removed'?{id:p.split('/').pop(),exists:true,data:()=>({}),metadata:md}:snap(p);s.n({docs:[],size:0,empty:true,docChanges:()=>[{type,doc:d}],metadata:md})}}};
+  return{
+    doc:p=>({set:async d=>{store[p]=JSON.parse(JSON.stringify(d));save();fire(p,'modified')},delete:async()=>{const had=p in store;delete store[p];save();if(had)fire(p,'removed')},onSnapshot:n=>{subs.push({doc:true,path:p,n});setTimeout(()=>n(snap(p)),0);return()=>{}}}),
+    collection:p=>({onSnapshot:n=>{subs.push({doc:false,path:p,n});setTimeout(()=>{const docs=Object.keys(store).filter(k=>inCol(p,k)).map(snap);n({docs,size:docs.length,empty:!docs.length,docChanges:()=>docs.map(d=>({type:'added',doc:d})),metadata:md})},0);return()=>{}}})
+  };
+}
+let qrDone=false;
+async function drawQR(url){if(qrDone)return;const el=$('#qr');try{if(!window.QRCode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');el.innerHTML='';new QRCode(el,{text:url,width:168,height:168,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrDone=true}catch(e){el.textContent='QRコードを表示できませんでした。リンクをコピーしてスマホに送ってください。'}}
+function renderSync(){
+  if(S.mode==='sync'){
+    $('#sy-mode').textContent='同期モード：記録はFirebaseに保存され、同じ同期コードで開いた端末どうしでリアルタイムに同期します。サインインは不要です。';
+    $('#sy-sync').hidden=false;$('#sy-key').value=S.key;$('#sy-link').textContent=syncURL();
+    if(location.protocol==='file:')$('#qr').textContent='サイトを公開したURLで開くとQRコードが出ます';else drawQR(syncURL());
+  }else{
+    $('#sy-mode').textContent=S.mode==='local'?'この端末のブラウザだけに保存中（同期なし）。スマホとPCで同期するには、README.md の手順でFirebaseの設定を config.js に貼ってください。':'接続中…';
+    $('#sy-sync').hidden=true;
+  }
+}
+$('#sy-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(syncURL());$('#sy-msg').textContent='コピーしました'}catch(e){$('#sy-msg').textContent='コピーできませんでした。上のリンクを長押しで選択してください'}});
+let keyArm=false;
+$('#sy-set').addEventListener('click',()=>{const k=$('#sy-key').value.trim();if(!KRE.test(k)){$('#sy-msg').textContent='同期コードは英数字20文字以上です';return}if(k===S.key)return;if(!keyArm){keyArm=true;$('#sy-set').textContent='もう一度押すと切り替え（今のコードは控えておけば戻せます）';return}lsSet('big3:key',k);location.replace(location.pathname+'?k='+k+location.hash)});
+const PATH_OK=/^(settings\/main|sessions\/c\d+w\d{2}[ABC]|checkins\/\d{4}-\d{2}-\d{2}|weights\/\d{4}-\d{2}-\d{2})$/;
+$('#bk-out').addEventListener('click',()=>{
+  const docs={'settings/main':S.set};for(const [id,s] of Object.entries(all()))if(s)docs['sessions/'+id]=s;for(const [d,c] of Object.entries(S.chk))docs['checkins/'+d]=c;for(const [d,w] of Object.entries(S.wt))docs['weights/'+d]=w;
+  const blob=new Blob([JSON.stringify({app:'big3-350',version:1,exported:new Date().toISOString(),docs},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`big3-backup-${todayStr()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  $('#bk-msg').textContent=`${Object.keys(docs).length}件を書き出しました。`;
+});
+$('#bk-in').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const msg=t=>{$('#bk-msg').textContent=t};
+  try{const j=JSON.parse(await f.text()),docs=j&&j.docs;if(!docs||typeof docs!=='object')throw 0;let n=0;
+    for(const [p,d] of Object.entries(docs)){if(!PATH_OK.test(p)||!d||typeof d!=='object'||Array.isArray(d))continue;const id=p.split('/')[1];
+      if(p==='settings/main')S.set=norm(d);else if(p.startsWith('sessions/')){S.sess[id]=d;delete local[id]}else if(p.startsWith('checkins/'))S.chk[id]=d;else S.wt[id]=d;
+      await write(p,JSON.parse(JSON.stringify(d)));n++}
+    msg(n?`${n}件を読み込みました。`:'読み込める記録がありませんでした。');if(n){S.w=curWeek();S.d=nextDay(S.w);loadCheckin($('#c-date').value||todayStr())}renderAll();
+  }catch(err){msg('読み込めませんでした。BIG3ログで書き出したファイルを選んでください。')}
+});
+
+S.w=curWeek();S.d='A';
+loadCheckin(todayStr());
+route();renderAll();renderSync();
+(async()=>{
+  if(hasCfg){
+    S.mode='sync';S.key=syncKey();renderSync();status('busy','同期サービスに接続中…');
+    try{await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-firestore-compat.js');S.db=fireDB(S.key);subscribe(S.db)}
+    catch(e){status('err','同期サービスを読み込めません。通信を確認してください')}
+  }else{S.mode='local';S.db=localDB();renderSync();subscribe(S.db)}
+})();
+}
+</script>
+</body>
+</html>
