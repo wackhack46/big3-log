@@ -1,0 +1,50 @@
+/* Meet scoreboard */
+body { font-variant-numeric: tabular-nums; }
+.top { border-bottom: 4px solid #454846; }
+.top .wrap { gap: 16px; padding-top: 20px; }
+.top h1 { font-size: clamp(40px, 6vw, 60px); letter-spacing: -.045em; }
+.top h1 small { display: inline-block; border-left: 1px solid #777; padding-left: 12px; vertical-align: middle; }
+.sync[data-s=err] { color: #ffafb0; border: 1px solid currentColor; border-radius: 4px; padding: 3px 8px; }
+.rib { overflow-x: auto; grid-template-columns: repeat(12,minmax(44px,1fr)); }
+.rib .ph { letter-spacing: .06em; }
+.rib button { border-radius: 2px; font-size: 22px; }
+.rib button b::before { content: "W"; font-size: 13px; }
+.tabs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+nav.tabs a { gap: 7px; border-radius: 4px 4px 0 0; }
+.pcard, .ex, .cond, fieldset { background: var(--card); border-radius: 6px; }
+.ex { border-top: 4px solid var(--c); }
+.ex.flash { animation: none; }
+.tgt b { font-size: clamp(52px,6vw,76px); line-height: .9; }
+.set { grid-template-columns: 24px minmax(0,1fr) auto minmax(0,.85fr) 56px; border-top: 1px solid var(--line); border-radius: 0; }
+.ck { width: 56px; min-height: 56px; }
+.set.d { background: var(--c); color: var(--bg); animation: confirm-set 170ms ease-out; }
+.set.d .no, .set.d .u { color: inherit; }
+.set.d input { color: var(--ink); }
+.set.d .ck { border-color: currentColor; }
+@keyframes confirm-set { from { background-color: transparent; } }
+.set input, .lrow input { font: 700 22px "Barlow Condensed",sans-serif; font-variant-numeric: tabular-nums; }
+input, select, textarea, summary, button { min-height: 44px; }
+button, summary { min-width: 44px; }
+.ctot, .stats { padding: 16px; background: var(--card); border-block: 2px solid var(--ink); }
+#tot, #c-tot { font-weight: 800; letter-spacing: -.04em; }
+.fig { border-bottom: 1px solid var(--line); }
+.cgrid .cd:nth-child(7n+6):not(.today) .dn { color: var(--bp); }
+.cgrid .cd:nth-child(7n):not(.today) .dn { color: var(--sq); }
+#v-prefs fieldset { margin-block: 8px; }
+@media (max-width:979px) {
+  nav.tabs { position: fixed; inset: auto 0 0; z-index: 10; margin: 0; padding: 3px 0 env(safe-area-inset-bottom); background: #17191a; display: grid; grid-template-columns: repeat(6,1fr); border-top: 1px solid #666; gap: 0; }
+  nav.tabs a { flex-direction: column; gap: 3px; justify-content: center; padding: 5px 0; min-height: 58px; font-size: 13px; text-align: center; line-height: 1.1; }
+  .main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: 85px; }
+  .rib { padding-bottom: 4px; }
+  .cgrid, .wk { gap: 2px; }
+  .cd { padding-inline: 2px; }
+}
+.hist td button { min-height: 44px; }
+@media (max-width:480px) {
+  nav.tabs a span { white-space: nowrap; letter-spacing: -.065em; }
+  .shead .meta { display: grid; grid-template-columns: auto minmax(0,1fr) auto; }
+  .shead #sdate { grid-column: span 2; }
+  .shead #sbw { width: 100%; }
+  .crc { grid-template-columns: 4em minmax(0,1fr); }
+}
