@@ -1,0 +1,64 @@
+# AGENTS.md — BIG3 350 ログ
+
+このリポジトリで作業するエージェント（Codex など）向けのルールです。作業の前に必ず読んでください。
+
+## このアプリについて
+- BIG3（スクワット・ベンチプレス・デッドリフト）のトータル350kgを目指す、12週プログラムの記録アプリ。
+- 使うのは持ち主1人。スマホ（ジムで片手で記録）とPC（見返し・グラフ）の両方で使う。
+- GitHub Pages で公開している静的サイト。**ビルドなし・フレームワークなし・npm なし**。ファイルを置くだけで動くこと。
+- UIの文言は日本語。
+
+## ファイル
+| ファイル | 中身 | 担当 |
+|---|---|---|
+| `index.html` | HTML・CSS（各セクションの `<style>`）・JavaScript（最後の `<script>`）がすべて入った本体 | デザイン：Codex / 機能：Claude |
+| `config.js` | Firebase の設定（`window.BIG3_FIREBASE`）。**触らない** | 持ち主 |
+| `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | ホーム画面用 | デザイン変更に合わせて更新可 |
+
+CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中に残してください（機能担当が編集するため）。
+
+## 役割分担
+- **デザイン（見た目・レイアウト・タイポグラフィ・色・動き）**：Codex
+- **機能（計算・データ・同期・保存・画面の挙動）**：Claude
+- デザイン作業では、JavaScript の**処理**を変えない。JS 内の HTML テンプレート文字列（`exHTML`, `condHTML`, `loadHTML`, `renderRib`, `renderLog`, `renderProgress`, `fatigueHTML`, `renderCalGrid`, `renderCalDetail`, `renderNow`, `renderGraphs`, `renderHeat`, `lineChart`, `renderPlan`）の**見た目のためのマークアップ（クラス名・入れ子の要素・SVG の線や色）**は変更してよい。
+
+## 壊してはいけない約束
+### データと同期（絶対に変更しない）
+- Firestore のパス：`u/{同期コード}/settings/main`, `u/{同期コード}/sessions/*`, `u/{同期コード}/checkins/*`, `u/{同期コード}/weights/*`
+- localStorage のキー：`big3:key`（同期コード）、`big3:data`（同期なしモードの保存先）
+- URL の `?k=同期コード` の扱い、`fireDB()`, `localDB()`, `subscribe()`, `write()`, `pushDoc()`, `queue()` の処理
+- バックアップ JSON の形式（`{app, version, exported, docs}`）
+
+### JavaScript が参照している ID（名前を変えない・消さない）
+`sync` `synct` `cyc` `rib` `days` `follow` `stitle` `srpe` `sdate` `sbw` `snote` `condw` `condd` `cd-sleep` `exl`
+`tot` `goal` `rest` `stk` `lifts` `bwline` `fatigue` `vtitle` `vol` `recent`
+`calm` `calp` `calt` `caln` `cgrid` `msum` `det` `cdt` `cal-bw` `cdl`
+`cform` `c-date` `c-bw` `c-sq-w` `c-sq-r` `c-sq-e` `c-bp-w` `c-bp-r` `c-bp-e` `c-dl-w` `c-dl-r` `c-dl-e` `c-tot` `c-totl` `c-ratio` `c-note` `c-msg` `c-apply` `c-applyw` `c-applyd` `c-hist`
+`range` `gstats` `g-bw` `g-tot` `g-1rm` `g-top` `heat` `pbase` `vt` `phases`
+`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-cycle` `setmsg` `nextc` `nextmsg`
+`sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
+画面のセクション：`v-log` `v-progress` `v-cal` `v-now` `v-graphs` `v-plan` `v-prefs`
+
+### data 属性とセレクタ（そのまま残す）
+- `data-k` `data-i` `data-f`（セットの入力）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
+- クラス `ck`（セット完了ボタン）、`fig`（グラフの箱。ResizeObserver が監視）、`nav.tabs a`（タブ）、`#range button`
+- `aria-pressed` / `aria-current` は状態を表すので残す（見た目はこれをセレクタに使ってよい）
+- `body[data-view]` と URL ハッシュ：`#log` `#cal` `#now` `#graphs` `#plan` `#prefs`
+- 入力欄には `inputmode` と 16px 以上の文字サイズを保つ（iPhone で拡大されないように）
+
+## 守ってほしい品質
+- 幅 360px で横スクロールが出ない。主な確認幅は 390×844（iPhone）と 1280×800（PC）。
+- タップできるものは 44px 以上。
+- ダーク・ライト両方で読める（`prefers-color-scheme` と `:root[data-theme]`）。本文コントラストは WCAG AA 以上。
+- `prefers-reduced-motion: reduce` で動きを止める。
+- 外部から読み込めるのは Google Fonts、gstatic（Firebase SDK）、cdnjs（QRコード）だけ。画像は data URI か同梱ファイル。
+
+## 動作確認
+```
+python3 -m http.server 8000
+# http://localhost:8000/index.html を開く
+```
+- 6つのタブ（記録・カレンダー・現在地・グラフ・プログラム・設定）がすべて表示され、コンソールにエラーがない。
+- 記録タブでセットの ✓、＋セット、コンディションの選択、朝の体重の入力ができる。
+- `config.js` が `null` の状態（同期なしモード）で、再読み込みしても記録が残る。
+- 変更後の画面を 390px と 1280px でスクリーンショットして PR に添付する。
