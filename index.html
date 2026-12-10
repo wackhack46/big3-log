@@ -161,6 +161,7 @@ body[data-view=graphs] #v-graphs{order:-1}
 </div>
 <div id="condw"></div>
 <div id="exl"></div>
+<div id="sesend"></div>
 <label for="snote" class="small mute">メモ</label>
 <textarea id="snote" rows="3" placeholder="調子、フォームの気づきなど"></textarea>
 <p class="small mute">ウォームアップは記録不要。メイン種目の重量は「設定」の1RM×%を2.5kg単位で丸めています。予定回数に届かなかったら翌週も同じ重量で。</p>
@@ -419,6 +420,16 @@ legend{font-weight:700;padding:0 4px}
 .rt-bar i{display:block;height:100%;width:100%;background:#3ccf7a;transition:width .25s linear}
 .rt.done{background:#19663e}.rt.done .rt-lab{color:#f2f2ee}
 body.rt-on .main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+.altof{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px dashed currentColor;color:var(--mute);vertical-align:middle;white-space:nowrap}
+.altp{display:grid;gap:8px;margin:10px 0 4px;padding:10px;border:1px dashed var(--line);border-radius:8px}
+.altc{display:flex;flex-wrap:wrap;gap:6px}
+.altc button,.altp>button{min-height:44px;font-size:14px}
+.altr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.altr input{min-height:44px}
+.sesend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
+.sesend button{min-height:48px;font-weight:700}
+.sesend.closed{border-style:dashed}
+.sesend.ok{color:var(--acc);font-weight:700}
 .sync[data-s=off] i{background:#f0c233}.sync[data-s=off]{color:#ffe08a}
 @media(min-width:980px){.rt{left:auto;right:24px;bottom:24px;width:380px}body.rt-on .main{padding-bottom:130px}}
 </style>
@@ -482,7 +493,9 @@ const nm=k=>LIFT[k]||(k==='vp'?(S.set.pull==='lat'?'ラットプルダウン':'�
 const all=()=>({...S.sess,...local});
 const gsum=()=>S.set.goal.sq+S.set.goal.bp+S.set.goal.dl;
 const anyDone=s=>!!(s&&s.ex&&Object.values(s.ex).some(e=>(e.sets||[]).some(t=>t.d)));
-const complete=s=>{if(!s||!s.ex)return false;const m=Object.values(s.ex).filter(e=>isMain(e.k));return m.length>0&&m.every(e=>(e.sets||[]).length>0&&e.sets.every(t=>t.d))};
+const allDone=s=>{if(!s||!s.ex)return false;const m=Object.values(s.ex).filter(e=>isMain(e.k));return m.length>0&&m.every(e=>(e.sets||[]).length>0&&e.sets.every(t=>t.d))};
+const complete=s=>!!(s&&(s.closed||allDone(s)));
+const stLabel=s=>allDone(s)?'完了':(s&&s.closed)?'終了':anyDone(s)?'途中':'';
 const validS=s=>s&&+s.week>=1&&+s.week<=12&&DAYS.includes(s.day);
 const wide=()=>matchMedia('(min-width:980px)').matches;
 const soreSum=c=>PARTS.reduce((a,[p])=>a+(+((c&&c.sore)||{})[p]||0),0);
@@ -492,7 +505,7 @@ function plan(w,d){
   const pi=Math.min(2,Math.floor((w-1)/4)),wi=(w-1)%4,ph=PH[pi];
   return{ph,pi,list:ph.d[d].map(e=>({...e,test:false,pct:Array.isArray(e.p)?e.p[wi]:null}))};
 }
-function cycleBest(k){let b=0;for(const s of Object.values(all())){if(!s||s.cycle!==S.set.cycle||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.k!==k)continue;for(const t of e.sets||[])if(t.d){const v=e1(+t.w,+t.r);if(v>b)b=v}}}return b}
+function cycleBest(k){/* substitutes (e.alt) never count */let b=0;for(const s of Object.values(all())){if(!s||s.cycle!==S.set.cycle||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.k!==k||e.alt)continue;for(const t of e.sets||[])if(t.d){const v=e1(+t.w,+t.r);if(v>b)b=v}}}return b}
 function chkBest(k){let b=0;for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<S.set.start)continue;const l=c.lifts[k];if(l){const v=e1(+l.w,+l.r);if(v>b)b=v}}return b}
 const est=k=>Math.max(S.set.tm[k],cycleBest(k),chkBest(k));
 function lastAcc(name,excl){let best=null;for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.n!==name)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r}}}}return best}
@@ -502,25 +515,26 @@ function wtList(){const o={};for(const c of Object.values(S.chk))if(c&&+c.bw>0&&
 const bwOn=d=>{const w=S.wt[d];if(w&&+w.kg>0)return +w.kg;const c=S.chk[d];return c&&+c.bw>0?+c.bw:null};
 const chkList=()=>Object.values(S.chk).filter(c=>c&&parseD(c.date)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 const condList=()=>Object.values(all()).filter(s=>s&&s.cond&&+s.cond.fat>0&&parseD(s.date)).sort((a,b)=>tkey(a).localeCompare(tkey(b)));
-function tops(s){return Object.values(s.ex||{}).filter(e=>isMain(e.k)).map(e=>{const d=(e.sets||[]).filter(t=>t.d);if(!d.length)return '';return `${TAG[e.k]} ${fmt(Math.max(...d.map(t=>+t.w||0)))}kg・${d.length}セット`}).filter(Boolean).join(' / ')}
+function tops(s){return Object.values(s.ex||{}).filter(e=>isMain(e.k)&&!e.alt).map(e=>{const d=(e.sets||[]).filter(t=>t.d);if(!d.length)return '';return `${TAG[e.k]} ${fmt(Math.max(...d.map(t=>+t.w||0)))}kg・${d.length}セット`}).filter(Boolean).join(' / ')}
+function altText(s){return Object.values((s&&s.ex)||{}).filter(e=>e.alt).map(e=>{const d=(e.sets||[]).filter(t=>t.d);const w=d.length?Math.max(...d.map(t=>+t.w||0)):0;return `${nm(e.k)}→${e.alt}${d.length?`（${w?fmt(w)+'kg':'自重'}・${d.length}セット）`:''}`}).join(' / ')}
 function condText(c){if(!c||!c.fat)return '';return `疲労${c.fat}/5${+c.sleep>0?`・睡眠${fmt(c.sleep)}h`:''}${PARTS.filter(([p])=>+(c.sore||{})[p]>0).map(([p,n])=>`・${n}${c.sore[p]}`).join('')}${c.pain?'・関節痛あり':''}`}
 
 function model(w,d){
   const c=S.set.cycle,id=sid(c,w,d),P=plan(w,d),sv=all()[id];
   const ex=P.list.map((e,i)=>{
-    const key=i+'_'+e.k,main=isMain(e.k),name=nm(e.k);
+    const key=i+'_'+e.k,se0=sv&&sv.ex&&sv.ex[key],alt=se0&&se0.alt?String(se0.alt):'',main=isMain(e.k)&&!alt,name=alt||nm(e.k);
     let tw=null,tws=null;
     if(main){if(e.test){const b=est(e.k);tws=ATT.map(a=>rnd(b*a/100))}else tw=rnd(S.set.tm[e.k]*e.pct/100)}
     const last=main?null:lastAcc(name,id),se=sv&&sv.ex&&sv.ex[key];
     const rr=typeof e.r==='number'?e.r:(parseInt(e.r,10)||null);
     const sets=se&&Array.isArray(se.sets)?se.sets.map(t=>({w:t.w??null,r:t.r??null,d:!!t.d})):Array.from({length:e.s},(_,j)=>({w:main?(tws?tws[j]:tw):(last?last.w:null),r:main?e.r:rr,d:false}));
-    return{...e,key,main,name,tw,tws,last,sets};
+    return{...e,key,main,name,alt,tw,tws,last,sets};
   });
   return{id,c,P,ex,sv};
 }
 function editable(){
   const m=model(S.w,S.d);
-  if(!local[m.id]){const sv=m.sv;local[m.id]={cycle:m.c,week:S.w,day:S.d,date:(sv&&sv.date)||todayStr(),note:(sv&&sv.note)||'',cond:(sv&&sv.cond)||null,ts:(sv&&sv.ts)||0,ex:Object.fromEntries(m.ex.map(e=>[e.key,{k:e.k,n:e.name,sets:e.sets.map(t=>({...t}))}]))}}
+  if(!local[m.id]){const sv=m.sv;local[m.id]={closed:!!(sv&&sv.closed),cycle:m.c,week:S.w,day:S.d,date:(sv&&sv.date)||todayStr(),note:(sv&&sv.note)||'',cond:(sv&&sv.cond)||null,ts:(sv&&sv.ts)||0,ex:Object.fromEntries(m.ex.map(e=>[e.key,{k:e.k,n:e.name,...(e.alt?{alt:e.alt}:{}),sets:e.sets.map(t=>({...t}))}]))}}
   return{m,doc:local[m.id]};
 }
 
@@ -572,12 +586,12 @@ function loadHTML(w){
 }
 function exHTML(e,id){
   const c=e.main?`var(--${e.k})`:'var(--acc)',dn=e.sets.filter(t=>t.d).length,bw=e.k==='vp'&&S.set.pull==='pull';
-  const sch=e.main?(e.test?`3試技 · 推定1RMの${ATT.join('% / ')}%`:`${e.s}×${e.r} · ${e.pct}%`):`${e.s}×${e.r}${bw?'（重量欄は加重分。自重は空欄）':''}`;
+  const sch=e.alt?`今日の代わりの種目 · 予定 ${e.s}×${e.r}${isMain(e.k)?'（BIG3の集計には含めません）':''}`:e.main?(e.test?`3試技 · 推定1RMの${ATT.join('% / ')}%`:`${e.s}×${e.r} · ${e.pct}%`):`${e.s}×${e.r}${bw?'（重量欄は加重分。自重は空欄）':''}`;
   const big=e.main?(e.test?e.tws[2]:e.tw):null;
   const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
   const pw=e.main?(e.test?e.tws[0]:e.tw):null;
   const rows=e.sets.map((t,i)=>`<li class="set${t.d?' d':''}"><span class="no">${e.test?(['1st','2nd','3rd'][i]||i+1):i+1}</span><input id="w-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" value="${t.w==null?'':esc(t.w)}" placeholder="${bw?'自重':'kg'}" aria-label="${esc(e.name)} ${i+1}セット目の重量"><span class="u">kg ×</span><input id="r-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" value="${t.r==null?'':esc(t.r)}" placeholder="回" aria-label="${esc(e.name)} ${i+1}セット目の回数"><button class="ck" data-k="${e.key}" data-i="${i}" aria-pressed="${t.d}" aria-label="${esc(e.name)} ${i+1}セット目を完了">${CK}</button></li>`).join('');
-  return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.main?`<span class="tag">${TAG[e.k]}</span>`:''}${esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<ol class="sets">${rows}</ol><div class="exf"><button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
+  return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.alt?`${esc(e.name)}<span class="altof">${esc(nm(e.k))}の代わり</span>`:''}${e.alt?'':(e.main?`<span class="tag">${TAG[e.k]}</span>`:'')+esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<ol class="sets">${rows}</ol>${S.altOpen===e.key?altPanel(e):''}<div class="exf"><button data-alt-open="${e.key}">${e.alt?'種目を戻す・変える':'種目を変える'}</button><button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
 }
 function advise(c,m){
   if(!c||!c.fat)return null;
@@ -614,7 +628,7 @@ function renderRib(){
 }
 function renderLog(){
   const m=model(S.w,S.d),A=all(),date=(m.sv&&m.sv.date)||todayStr();
-  $('#days').innerHTML=DAYS.map(d=>{const st=A[sid(m.c,S.w,d)],tag=complete(st)?'完了':anyDone(st)?'途中':'';return `<button data-day="${d}" aria-pressed="${d===S.d}">Day ${d}${tag?`<small> ${tag}</small>`:''}</button>`}).join('')+`<button id="follow" class="fol" aria-pressed="${S.follow}" title="他の端末で記録中のセッションに自動で切り替えます">ライブ追従 ${S.follow?'ON':'OFF'}</button>`;
+  $('#days').innerHTML=DAYS.map(d=>{const st=A[sid(m.c,S.w,d)],tag=stLabel(st);return `<button data-day="${d}" aria-pressed="${d===S.d}">Day ${d}${tag?`<small> ${tag}</small>`:''}</button>`}).join('')+`<button id="follow" class="fol" aria-pressed="${S.follow}" title="他の端末で記録中のセッションに自動で切り替えます">ライブ追従 ${S.follow?'ON':'OFF'}</button>`;
   $('#stitle').innerHTML=`W${S.w} · Day ${S.d}<span>${esc(m.P.ph.n)}</span>`;
   $('#srpe').textContent=m.P.ph.rpe;
   $('#sdate').value=date;
@@ -623,6 +637,7 @@ function renderLog(){
   $('#condw').innerHTML=condHTML(m);
   $('#exl').innerHTML=m.ex.map(e=>exHTML(e,m.id)).join('');
   S.flash.clear();
+  if(typeof renderSesEnd==='function')renderSesEnd();
 }
 function fatigueHTML(){
   const cl=condList();if(!cl.length)return '<p class="small mute" style="margin:0">記録タブの「今日のコンディション」に疲労感・睡眠・筋肉痛を入れると、ここに傾向とデロードの目安が出ます。</p>';
@@ -646,12 +661,12 @@ function renderProgress(){
   $('#bwline').textContent=(lb?`朝の体重 ${fmt(lb.kg)}kg（${fmtD(lb.date)}）・体重比 ${(tot/lb.kg).toFixed(2)}倍。`:'朝の体重は記録タブ・カレンダーで入力できます。')+'トータルは1RM設定と、このサイクルの記録・現在地からの推定1RMの高い方。';
   $('#fatigue').innerHTML=fatigueHTML();
   const w=S.w,c=S.set.cycle,A=all(),pl={sq:0,bp:0,dl:0},dn={sq:0,bp:0,dl:0};
-  for(const d of DAYS){plan(w,d).list.forEach(e=>{if(isMain(e.k))pl[e.k]+=e.s});const s=A[sid(c,w,d)];if(s&&s.ex)for(const e of Object.values(s.ex))if(isMain(e.k))dn[e.k]+=(e.sets||[]).filter(t=>t.d).length}
+  for(const d of DAYS){plan(w,d).list.forEach(e=>{if(isMain(e.k))pl[e.k]+=e.s});const s=A[sid(c,w,d)];if(s&&s.ex)for(const e of Object.values(s.ex))if(isMain(e.k)&&!e.alt)dn[e.k]+=(e.sets||[]).filter(t=>t.d).length}
   const ph=plan(w,'A').ph;
   $('#vtitle').textContent=`W${w}のメインセット数`;
   $('#vol').innerHTML=KS.map(k=>`<div class="row" style="--c:var(--${k})"><span>${LIFT[k]}</span><span class="bar"><i style="width:${pl[k]?Math.min(100,dn[k]/pl[k]*100):0}%"></i></span><span class="v"><b>${dn[k]}</b> / ${pl[k]}セット</span></div>`).join('')+(w<12?`<p class="small mute" style="margin:6px 0 0">${esc(ph.n)}の目安：スクワット週${ph.vol.sq}・ベンチ週${ph.vol.bp}・デッド週${ph.vol.dl}セット</p>`:'<p class="small mute" style="margin:6px 0 0">テスト週は調整のためセット数を減らしています。</p>');
   const rs=Object.values(A).filter(s=>anyDone(s)).sort((a,b)=>tkey(b).localeCompare(tkey(a))).slice(0,6);
-  $('#recent').innerHTML=rs.length?rs.map(s=>{const ct=condText(s.cond),b=bwOn(s.date);return `<li><b>${esc(fmtD(s.date))}</b> <span class="mute">W${esc(s.week)}·Day ${esc(s.day)}${b?` ・ 体重${esc(fmt(b))}kg`:''}</span><br>${esc(tops(s)||'補助種目のみ')}${ct?`<br><small>${esc(ct)}</small>`:''}</li>`}).join(''):'<li class="mute">まだ記録がありません。セットの✓を押すと、ここと他の端末に即座に反映されます。</li>';
+  $('#recent').innerHTML=rs.length?rs.map(s=>{const ct=condText(s.cond),b=bwOn(s.date);return `<li><b>${esc(fmtD(s.date))}</b> <span class="mute">W${esc(s.week)}·Day ${esc(s.day)}${b?` ・ 体重${esc(fmt(b))}kg`:''}</span><br>${esc(tops(s)||'補助種目のみ')}${altText(s)?`<br><small>代わり：${esc(altText(s))}</small>`:''}${ct?`<br><small>${esc(ct)}</small>`:''}</li>`}).join(''):'<li class="mute">まだ記録がありません。セットの✓を押すと、ここと他の端末に即座に反映されます。</li>';
 }
 
 function totalPts(cl){const last={},out=[];for(const c of cl){let ch=false;for(const k of KS){const l=c.lifts&&c.lifts[k];const v=l?e1(+l.w,+l.r):0;if(v){last[k]=v;ch=true}}if(ch&&KS.every(k=>last[k]))out.push({t:parseD(c.date).getTime(),v:Math.round(KS.reduce((a,k)=>a+last[k],0)*10)/10})}return out}
@@ -677,7 +692,7 @@ function lineChart(svg,ser,o){
   for(const l of labs)g+=`<text x="${W-m.r+8}" y="${l.y.toFixed(1)}" font-size="13" font-weight="700" fill="${l.c}">${esc(l.t)}</text>`;
   svg.innerHTML=g;
 }
-function series(){const o={sq:{},bp:{},dl:{}};for(const s of Object.values(all())){const d=parseD(s&&s.date);if(!d||!s.ex)continue;const t=d.getTime();for(const e of Object.values(s.ex)){if(!isMain(e.k))continue;for(const q of e.sets||[])if(q.d&&+q.w>0)o[e.k][t]=Math.max(o[e.k][t]||0,+q.w)}}const r={};for(const k of KS)r[k]=Object.entries(o[k]).map(([t,v])=>({t:+t,v})).sort((a,b)=>a.t-b.t);return r}
+function series(){const o={sq:{},bp:{},dl:{}};for(const s of Object.values(all())){const d=parseD(s&&s.date);if(!d||!s.ex)continue;const t=d.getTime();for(const e of Object.values(s.ex)){if(!isMain(e.k)||e.alt)continue;for(const q of e.sets||[])if(q.d&&+q.w>0)o[e.k][t]=Math.max(o[e.k][t]||0,+q.w)}}const r={};for(const k of KS)r[k]=Object.entries(o[k]).map(([t,v])=>({t:+t,v})).sort((a,b)=>a.t-b.t);return r}
 function drawCharts(){
   const cl=chkList(),T=c=>parseD(c.date).getTime();
   lineChart($('#g-bw'),[{c:'var(--ink)',label:'',pts:wtList()}],{empty:'朝の体重を記録すると表示されます',minSpan:4});
@@ -735,7 +750,7 @@ function renderCalDetail(){
   $('#cdt').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${WD[d.getDay()]})`;
   const b=bwOn(ds);$('#cal-bw').value=b==null?'':b;
   const ls=Object.entries(all()).filter(([,s])=>s&&s.date===ds&&validS(s)&&(anyDone(s)||(s.cond&&s.cond.fat))).sort((a,b)=>String(a[1].day).localeCompare(String(b[1].day)));
-  let h=ls.map(([id,s])=>{const P=plan(+s.week,s.day),ct=condText(s.cond),cur=s.cycle===S.set.cycle;return `<div class="dses"><b>W${esc(s.week)} · Day ${esc(s.day)}</b> <span class="small mute">第${esc(s.cycle)}サイクル・${esc(P.ph.n)}・${complete(s)?'完了':anyDone(s)?'途中':'コンディションのみ'}</span><p>${esc(tops(s)||'—')}</p>${ct?`<p class="small mute">${esc(ct)}</p>`:''}${s.note?`<p class="small">${esc(s.note)}</p>`:''}${cur?`<button data-open="${esc(id)}" style="margin-top:8px">このセッションを開く</button>`:''}</div>`}).join('');
+  let h=ls.map(([id,s])=>{const P=plan(+s.week,s.day),ct=condText(s.cond),cur=s.cycle===S.set.cycle;return `<div class="dses"><b>W${esc(s.week)} · Day ${esc(s.day)}</b> <span class="small mute">第${esc(s.cycle)}サイクル・${esc(P.ph.n)}・${stLabel(s)||'コンディションのみ'}</span><p>${esc(tops(s)||'—')}</p>${altText(s)?`<p class="small">代わりの種目：${esc(altText(s))}</p>`:''}${ct?`<p class="small mute">${esc(ct)}</p>`:''}${s.note?`<p class="small">${esc(s.note)}</p>`:''}${cur?`<button data-open="${esc(id)}" style="margin-top:8px">このセッションを開く</button>`:''}</div>`}).join('');
   const ck=S.chk[ds];
   if(ck&&ck.lifts&&Object.keys(ck.lifts).length)h+=`<div class="dses"><b>現在地の記録</b><p>${esc(KS.filter(k=>ck.lifts[k]).map(k=>`${TAG[k]} ${fmt(ck.lifts[k].w)}×${ck.lifts[k].r}（推定${fmt(Math.round(e1(+ck.lifts[k].w,+ck.lifts[k].r)*2)/2)}）`).join(' / '))}</p></div>`;
   $('#cdl').innerHTML=h||'<p class="small mute" style="margin:12px 0 0">この日のトレーニング記録はありません。</p>';
@@ -764,6 +779,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pend&&!editIn('#v-
 $('#exl').addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.f)return;const {m,doc}=editable();const st=doc.ex[t.dataset.k]&&doc.ex[t.dataset.k].sets[+t.dataset.i];if(!st)return;st[t.dataset.f]=num(t.value);queue(m.id)});
 $('#exl').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;blurAct(b);
+  if(b.dataset.altOpen){S.altOpen=S.altOpen===b.dataset.altOpen?null:b.dataset.altOpen;renderLog();return}
+  if(b.dataset.altPick!==undefined||b.dataset.altSet||b.dataset.altClear){const key=b.dataset.altSet||b.dataset.altClear||b.dataset.k;const inp=document.getElementById('alt-in-'+key);setAlt(key,b.dataset.altClear?'':(b.dataset.altPick!==undefined?b.dataset.altPick:(inp?inp.value:'')));S.altOpen=null;renderAll();return}
   if(b.dataset.rest){const e=model(S.w,S.d).ex.find(x=>x.key===b.dataset.rest);if(e)startRest(e.k,e.name);return}
   if(b.classList.contains('ck')){const {m,doc}=editable();const ex=doc.ex[b.dataset.k],st=ex&&ex.sets[+b.dataset.i];if(!st)return;st.d=!st.d;queue(m.id,true);if(st.d&&S.set.rest.auto)startRest(ex.k,ex.n||nm(ex.k))}
   else if(b.dataset.add){const {m,doc}=editable();const ss=doc.ex[b.dataset.add].sets,l=ss[ss.length-1]||{w:null,r:null};ss.push({w:l.w,r:l.r,d:false});queue(m.id,true)}
@@ -780,7 +797,7 @@ $('#sdate').addEventListener('change',e=>{const {m,doc}=editable();doc.date=pars
 $('#sbw').addEventListener('input',e=>setWeight($('#sdate').value||todayStr(),e.target.value));
 $('#snote').addEventListener('input',e=>{const {m,doc}=editable();doc.note=e.target.value.slice(0,2000);queue(m.id)});
 $('#setf').addEventListener('submit',ev=>{ev.preventDefault();const s=norm(S.set);for(const k of KS){const t=num($('#tm-'+k).value),g=num($('#goal-'+k).value);if(t>0)s.tm[k]=t;if(g>0)s.goal[k]=g}s.start=parseD($('#st-start').value)?$('#st-start').value:s.start;s.pull=$('#st-pull').value==='lat'?'lat':'pull';for(const g of ['big3','back','legs','arms']){const v=parseInt($('#rs-'+g).value,10);if(v>0)s.rest[g]=v}s.rest.auto=$('#rs-auto').value==='1';s.rest.sound=$('#rs-snd').value==='1';s.rest.ios=$('#rs-ios').value==='1';S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#setmsg').textContent=S.db&&!S.ro?'保存しました。すべての端末に反映されます。':'この端末では保存できません。';blurAct();renderAll()});
-function nextTM(){const s=all()[sid(S.set.cycle,12,'C')],o={};for(const k of KS){let best=0;if(s&&s.ex)for(const e of Object.values(s.ex))if(e.k===k)for(const t of e.sets||[])if(t.d&&+t.r>=1&&+t.w>best)best=+t.w;o[k]=best||Math.floor(est(k)/2.5)*2.5}return o}
+function nextTM(){const s=all()[sid(S.set.cycle,12,'C')],o={};for(const k of KS){let best=0;if(s&&s.ex)for(const e of Object.values(s.ex))if(e.k===k&&!e.alt)for(const t of e.sets||[])if(t.d&&+t.r>=1&&+t.w>best)best=+t.w;o[k]=best||Math.floor(est(k)/2.5)*2.5}return o}
 $('#nextc').addEventListener('click',()=>{
   const t=nextTM();
   if(!S.arm){S.arm=true;$('#nextmsg').textContent=`新しい1RM：SQ ${fmt(t.sq)} / BP ${fmt(t.bp)} / DL ${fmt(t.dl)}kg（合計 ${fmt(t.sq+t.bp+t.dl)}kg）。もう一度押すと第${S.set.cycle+1}サイクルを始めます。`;$('#nextc').textContent='確定して次のサイクルへ';return}
@@ -911,6 +928,36 @@ $('#bk-in').addEventListener('change',async e=>{
     msg(n?`${n}件を読み込みました。`:'読み込める記録がありませんでした。');if(n){S.w=curWeek();S.d=nextDay(S.w);loadCheckin($('#c-date').value||todayStr())}renderAll();
   }catch(err){msg('読み込めませんでした。BIG3ログで書き出したファイルを選んでください。')}
 });
+
+/* ---- substitutes & ending a session early ---- */
+const ALT={sq:['レッグプレス','ハックスクワット','ゴブレットスクワット'],bp:['ダンベルベンチプレス','インクラインベンチプレス','チェストプレス（マシン）'],dl:['トラップバーデッドリフト','ラックプル','ルーマニアンデッドリフト'],vp:['ラットプルダウン','懸垂','アシスト懸垂','斜め懸垂'],side:['ケーブルサイドレイズ','マシンサイドレイズ','ダンベルサイドレイズ（座り）'],curl:['EZバーカール','ダンベルカール','ハンマーカール','ケーブルカール'],ext:['ケーブルプレスダウン','ダンベルフレンチプレス','EZバー スカルクラッシャー'],bul:['ランジ','スプリットスクワット','レッグプレス'],rdl:['ダンベルRDL','レッグカール','グッドモーニング']};
+function altPanel(e){
+  const base=nm(e.k),opts=[...new Set([...(ALT[e.k]||[]),...(e.k==='vp'?['懸垂','ラットプルダウン']:[])])].filter(o=>o!==base&&o!==e.alt);
+  return `<div class="altp"><p class="small mute" style="margin:0">今日だけ別の種目にします。記録はその種目の名前で残り、重量は前回その種目をやったときの値が入ります。${isMain(e.k)?'BIG3の推定1RMや週のセット数には含めません。':''}</p><div class="altc">${opts.map(o=>`<button type="button" data-alt-pick="${esc(o)}" data-k="${e.key}">${esc(o)}</button>`).join('')}</div><div class="altr"><input id="alt-in-${e.key}" class="alt-in" data-k="${e.key}" maxlength="40" autocomplete="off" placeholder="種目名を入力（例：EZバーカール）" value="${e.alt?esc(e.alt):''}" aria-label="代わりの種目名"><button type="button" data-alt-set="${e.key}">決定</button></div>${e.alt?`<button type="button" data-alt-clear="${e.key}">${esc(base)}に戻す</button>`:''}</div>`;
+}
+function setAlt(key,name){
+  const {m,doc}=editable(),ex=doc.ex[key];if(!ex)return;
+  const base=nm(ex.k),noneDone=!(ex.sets||[]).some(t=>t.d);name=String(name||'').trim().slice(0,40);
+  if(!name||name===base){
+    delete ex.alt;ex.n=base;
+    if(noneDone){const pe=plan(S.w,S.d).list[+String(key).split('_')[0]];
+      if(pe&&isMain(pe.k)&&!pe.test){const tw=rnd(S.set.tm[pe.k]*pe.pct/100);ex.sets.forEach(t=>{t.w=tw;t.r=pe.r})}
+      else{const last=lastAcc(base,m.id);ex.sets.forEach(t=>{t.w=last?last.w:null})}}
+  }else{
+    ex.alt=name;ex.n=name;
+    if(noneDone){const last=lastAcc(name,m.id);ex.sets.forEach(t=>{t.w=last?last.w:null})}
+  }
+  queue(m.id,true);
+}
+function renderSesEnd(){
+  const id=sid(S.set.cycle,S.w,S.d),s=all()[id],el=$('#sesend');if(!el)return;
+  if(allDone(s)){el.innerHTML='<p class="sesend ok">全セット完了。おつかれさまでした。</p>';return}
+  if(s&&s.closed){el.innerHTML='<div class="sesend closed"><div><b>このセッションは終了済み</b><br><span class="small">カレンダーでは完了と同じ扱いになり、次はこの先の Day から始まります。</span></div><button type="button" id="ses-close" data-v="0">再開する</button></div>';return}
+  if(anyDone(s)){el.innerHTML='<div class="sesend"><div><b>今日はここまでにする場合</b><br><span class="small">筋肉痛などで残りをやらない日は、終了にできます（あとで再開もできます）。</span></div><button type="button" id="ses-close" data-v="1">このセッションを終える</button></div>';return}
+  el.innerHTML='';
+}
+$('#sesend').addEventListener('click',ev=>{const b=ev.target.closest('#ses-close');if(!b)return;blurAct(b);const {m,doc}=editable();doc.closed=b.dataset.v==='1';if(doc.closed)doc.closedAt=Date.now();else delete doc.closedAt;queue(m.id,true);renderAll()});
+$('#exl').addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.classList&&t.classList.contains('alt-in')){ev.preventDefault();const k=t.dataset.k,v=t.value;t.blur();setAlt(k,v);S.altOpen=null;renderAll()}});
 
 /* ---- rest timer (per device) ---- */
 const RGRP={sq:'big3',bp:'big3',dl:'big3',vp:'back',bul:'legs',rdl:'legs',side:'arms',curl:'arms',ext:'arms'};

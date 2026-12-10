@@ -33,6 +33,8 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `ios`, `big3`, `back`, `legs`, `arms` 秒）
 - iPhone のショートカット名の決まり：`BIG3休憩{分}分{秒}秒`（例 `BIG3休憩3分`）。`iosName()` で作る。変えるとユーザーが作ったショートカットが動かなくなる
 - localStorage の `big3:timer`（休憩タイマーの残り時間）
+- セッションの `closed`（手動で終了した日。`closedAt` は終了した時刻）。カレンダーや次の Day の判定では「完了」と同じ扱い
+- 種目の `ex[キー].alt`（その日だけの代わりの種目名）。`alt` がある記録は BIG3 の推定1RM・使用重量・週のセット数に含めない
 - `sw.js` の動き。**ファイルを追加・改名したら `sw.js` の `CORE` を直し、`V` の番号を1つ上げる**（例 `big3-v1` → `big3-v2`）
 
 ### JavaScript が参照している ID（名前を変えない・消さない）
@@ -45,10 +47,11 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 `sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
 `rs-big3` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd` `rs-ios` `ios-n1` `ios-n2`（休憩タイマーの設定。`rs-ios` はiPhoneの時計アプリのタイマーをショートカット経由で開始する設定）
 `rt` `rt-lab` `rt-t` `rt-p` `rt-plus` `rt-end`（休憩タイマーのバー。`body.rt-on` のときに表示）
+`sesend` `ses-close`（セッションを終える・再開する）、`alt-in-{種目キー}`（代わりの種目名の入力欄。クラス `alt-in`）
 画面のセクション：`v-log` `v-progress` `v-cal` `v-now` `v-graphs` `v-plan` `v-prefs`
 
 ### data 属性とセレクタ（そのまま残す）
-- `data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
+- `data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-alt-open` `data-alt-pick` `data-alt-set` `data-alt-clear`（代わりの種目）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
 - クラス `ck`（セット完了ボタン）、`fig`（グラフの箱。ResizeObserver が監視）、`nav.tabs a`（タブ）、`#range button`
 - `aria-pressed` / `aria-current` は状態を表すので残す（見た目はこれをセレクタに使ってよい）
 - `body[data-view]` と URL ハッシュ：`#log` `#cal` `#now` `#graphs` `#plan` `#prefs`
