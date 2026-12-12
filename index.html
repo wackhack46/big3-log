@@ -366,6 +366,15 @@ legend{font-weight:700;padding:0 4px}
     <label class="fl" for="min-bp">ベンチプレス<input id="min-bp" inputmode="decimal" placeholder="なし" autocomplete="off"></label>
     <label class="fl" for="min-dl">デッドリフト<input id="min-dl" inputmode="decimal" placeholder="なし" autocomplete="off"></label>
   </fieldset>
+  <fieldset><legend>補助種目の基準重量</legend>
+    <p class="small mute" style="grid-column:1/-1;margin:0">入れた重量が毎回の初期値になります。空欄の種目は前回の重量から始まります。</p>
+    <label class="fl" for="acw-side">サイドレイズ<input id="acw-side" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
+    <label class="fl" for="acw-curl">EZバーカール<input id="acw-curl" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
+    <label class="fl" for="acw-ext">ライイングエクステンション<input id="acw-ext" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
+    <label class="fl" for="acw-vp">懸垂の加重・ラットプル<input id="acw-vp" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
+    <label class="fl" for="acw-bul">ブルガリアン<input id="acw-bul" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
+    <label class="fl" for="acw-rdl">ルーマニアンDL<input id="acw-rdl" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
+  </fieldset>
   <fieldset><legend>休憩タイマー</legend>
     <label class="fl" for="rs-big3">スクワット・デッドリフト<select id="rs-big3"></select></label>
     <label class="fl" for="rs-bench">ベンチプレス<select id="rs-bench"></select></label>
@@ -470,23 +479,23 @@ const num=v=>{const s=String(v??'').trim().replace(',','.');if(s==='')return nul
 const tkey=s=>(s.date||'')+String(s.ts||0).padStart(15,'0');
 const KS=['sq','bp','dl'],DAYS=['A','B','C'];
 const LIFT={sq:'スクワット',bp:'ベンチプレス',dl:'デッドリフト'},TAG={sq:'SQ',bp:'BP',dl:'DL'};
-const ACC={side:'サイドレイズ',curl:'インクラインアームカール',ext:'ライイングエクステンション',bul:'ブルガリアンスクワット',rdl:'ルーマニアンデッドリフト'};
+const ACC={side:'サイドレイズ',curl:'EZバーカール',ext:'ライイングエクステンション',bul:'ブルガリアンスクワット',rdl:'ルーマニアンデッドリフト'};
 const x=(k,s,r,p,n)=>typeof p==='string'&&p!=='T'?{k,s,r,p:null,n:p}:{k,s,r,p,n};
 const PH=[
 {n:'ボリューム期',rpe:'RPE 7〜8：各セット2〜3回の余力を残す。8〜10レップで量をこなし、フォームを固める。',vol:{sq:'10〜15',bp:'20',dl:'10'},d:{
-A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),x('vp',4,'8-12'),x('side',4,'15-20','軽め（2〜4kg）。肩をすくめず肘から真横へ、肩の高さまで'),x('curl',3,'10-12')],
+A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),x('vp',4,'8-12'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12')],
 B:[x('dl',5,6,[65,67.5,70,72.5]),x('bp',7,6,[65,67.5,70,72.5]),x('vp',4,'10-12'),x('bul',3,'10','片脚ずつ'),x('ext',3,'10-12')],
-C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,10,[55,57.5,60,62.5]),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('vp',4,'8-12'),x('side',4,'15-20','軽め（2〜4kg）。肩をすくめず肘から真横へ、肩の高さまで'),x('curl',3,'10-12')]}},
+C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,10,[55,57.5,60,62.5]),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('vp',4,'8-12'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12')]}},
 {n:'ストレングス期',rpe:'RPE 8：余力1〜2回。重量を上げ、セット数を絞る。',vol:{sq:'10未満',bp:'12',dl:'6'},d:{
-A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),x('vp',4,'6-10','余裕があれば加重'),x('side',4,'15-20','軽め（2〜4kg）。肩をすくめず肘から真横へ、肩の高さまで'),x('curl',3,'10')],
+A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),x('vp',4,'6-10','余裕があれば加重'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10')],
 B:[x('dl',6,4,[72.5,75,77.5,80]),x('bp',4,4,[75,77.5,80,82.5]),x('rdl',3,'8'),x('vp',3,'10'),x('ext',3,'10')],
-C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,8,[65,67.5,70,72.5]),x('bul',3,'8','片脚ずつ'),x('vp',4,'8-12'),x('side',4,'15-20','軽め（2〜4kg）。肩をすくめず肘から真横へ、肩の高さまで')]}},
+C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,8,[65,67.5,70,72.5]),x('bul',3,'8','片脚ずつ'),x('vp',4,'8-12'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}},
 {n:'ピーク期',rpe:'RPE 8〜9：5レップ以下で高重量に慣れる。潰れる手前で止める。',vol:{sq:'6',bp:'10',dl:'3'},d:{
-A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),x('vp',3,'6-8'),x('side',3,'15-20','軽め（2〜4kg）。肩をすくめず肘から真横へ、肩の高さまで'),x('curl',2,'10')],
+A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),x('vp',3,'6-8'),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',2,'10')],
 B:[x('dl',3,2,[82.5,85,87.5]),x('bp',3,2,[85,87.5,90]),x('rdl',2,'8','軽め'),x('vp',3,'10'),x('ext',2,'10')],
-C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5]),x('vp',3,'8'),x('side',3,'15-20','軽め（2〜4kg）。肩をすくめず肘から真横へ、肩の高さまで')]}}];
+C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5]),x('vp',3,'8'),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}}];
 const TEST={n:'テスト週',rpe:'調整と1RMテスト。Day A・Bは軽く動かすだけ。テスト日はアップ（バー×10→50%×5→70%×3→80%×1→90%×1）の後に3回試技し、成功した試技だけ✓。',d:{
-A:[x('sq',2,2,[75]),x('bp',3,2,[75]),x('side',2,'15-20','軽め（2〜4kg）。肩をすくめず肘から真横へ、肩の高さまで')],
+A:[x('sq',2,2,[75]),x('bp',3,2,[75]),x('side',2,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')],
 B:[x('dl',2,2,[75]),x('bp',2,1,[85])],
 C:[x('sq',3,1,'T','第1→第2→第3試技。第3が楽なら「＋セット」で+2.5〜5kgをもう1回'),x('bp',3,1,'T','第1→第2→第3試技。第3が楽なら「＋セット」で+2.5kgをもう1回'),x('dl',3,1,'T','第1→第2→第3試技。第3が楽なら「＋セット」で+2.5〜5kgをもう1回')]}};
 const ATT=[90,97.5,102.5];
@@ -496,14 +505,15 @@ const PARTS=[['legs','脚・尻'],['low','腰'],['back','背中'],['chest','胸'
 const USE={sq:['legs','low'],bp:['chest','sho','arm'],dl:['back','low','legs']};
 const FAT=['','元気','普通','やや疲れ','疲れている','限界'],SORE=['なし','軽い','痛い','強い'];
 const LV=[['GO','var(--acc)','予定どおりでOK'],['調整','var(--dl)','少し調整'],['注意','var(--sq)','痛みに注意'],['休養','var(--sq)','休むか軽めに']];
-const DEF={tm:{sq:85,bp:65,dl:115},goal:{sq:120,bp:85,dl:145},minw:{sq:0,bp:40,dl:0},start:todayStr(),cycle:1,pull:'pull',hist:[]};
+const DEF={tm:{sq:85,bp:65,dl:115},goal:{sq:120,bp:85,dl:145},minw:{sq:0,bp:40,dl:0},accw:{side:3},start:todayStr(),cycle:1,pull:'pull',hist:[]};
 const RDEF={auto:true,sound:true,ios:false,big3:180,bench:120,back:120,legs:180,arms:90};
-const RGS=['big3','bench','back','legs','arms'];
-function norm(d){d=d&&typeof d==='object'?d:{};const o={...DEF,...d,tm:{...DEF.tm,...(d.tm||{})},goal:{...DEF.goal,...(d.goal||{})},minw:{...DEF.minw,...(d.minw||{})},hist:Array.isArray(d.hist)?d.hist.slice():[]};for(const k of KS){o.tm[k]=Number(o.tm[k])||DEF.tm[k];o.goal[k]=Number(o.goal[k])||DEF.goal[k];o.minw[k]=Math.max(0,Number(o.minw[k])||0)}o.cycle=Math.max(1,parseInt(o.cycle,10)||1);o.pull=o.pull==='lat'?'lat':'pull';if(!parseD(o.start))o.start=DEF.start;const r={...RDEF,...((d.rest&&typeof d.rest==='object')?d.rest:{})};if(!((d.rest&&+d.rest.rv)>=2)&&+r.arms===120)r.arms=90;r.rv=2;for(const g of RGS)r[g]=Math.min(600,Math.max(30,parseInt(r[g],10)||RDEF[g]));r.auto=r.auto!==false;r.sound=r.sound!==false;r.ios=r.ios===true;o.rest=r;o.auto=o.auto!==false;return o}
+const RGS=['big3','bench','back','legs','arms'],AKS=['vp','side','curl','ext','bul','rdl'];
+function norm(d){d=d&&typeof d==='object'?d:{};const o={...DEF,...d,tm:{...DEF.tm,...(d.tm||{})},goal:{...DEF.goal,...(d.goal||{})},minw:{...DEF.minw,...(d.minw||{})},accw:{...DEF.accw,...(d.accw||{})},hist:Array.isArray(d.hist)?d.hist.slice():[]};for(const k of KS){o.tm[k]=Number(o.tm[k])||DEF.tm[k];o.goal[k]=Number(o.goal[k])||DEF.goal[k];o.minw[k]=Math.max(0,Number(o.minw[k])||0)}for(const k of AKS)o.accw[k]=Math.max(0,Number(o.accw[k])||0);o.cycle=Math.max(1,parseInt(o.cycle,10)||1);o.pull=o.pull==='lat'?'lat':'pull';if(!parseD(o.start))o.start=DEF.start;const r={...RDEF,...((d.rest&&typeof d.rest==='object')?d.rest:{})};if(!((d.rest&&+d.rest.rv)>=2)&&+r.arms===120)r.arms=90;r.rv=2;for(const g of RGS)r[g]=Math.min(600,Math.max(30,parseInt(r[g],10)||RDEF[g]));r.auto=r.auto!==false;r.sound=r.sound!==false;r.ios=r.ios===true;o.rest=r;o.auto=o.auto!==false;return o}
 const S={inflight:0,waitSince:0,lastSync:0,syncNote:'',err:'',persist:null,synced:false,stale:false,mode:'',set:norm({}),sess:{},chk:{},wt:{},w:1,d:'A',view:'log',follow:true,db:null,ro:false,picked:false,gotS:false,gotX:false,gotC:false,gotW:false,flash:new Set(),pend:false,arm:false,cdirty:false,delArm:null,range:'all',condOpen:{},calM:{y:new Date().getFullYear(),m:new Date().getMonth()},calSel:todayStr()};
 const local={},timers={},wq={},mine=new Set(),wtT={};
 const sid=(c,w,d)=>`c${c}w${pad(w)}${d}`;
 const isMain=k=>!!LIFT[k];
+const nmKey=t=>String(t||'').normalize('NFKC').replace(/[\s・]/g,'').replace('アームカール','カール').toUpperCase();
 const nm=k=>LIFT[k]||(k==='vp'?(S.set.pull==='lat'?'ラットプルダウン':'懸垂'):ACC[k]||k);
 const all=()=>({...S.sess,...local});
 const gsum=()=>S.set.goal.sq+S.set.goal.bp+S.set.goal.dl;
@@ -572,7 +582,7 @@ const effTM=k=>S.set.tm[k]+adj()[12].off[k];
 function cycleBest(k){/* substitutes (e.alt) never count */let b=0;for(const s of Object.values(all())){if(!s||s.cycle!==S.set.cycle||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.k!==k||e.alt)continue;for(const t of e.sets||[])if(t.d){const v=e1(+t.w,+t.r);if(v>b)b=v}}}return b}
 function chkBest(k){let b=0;for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<S.set.start)continue;const l=c.lifts[k];if(l){const v=e1(+l.w,+l.r);if(v>b)b=v}}return b}
 const est=k=>Math.max(effTM(k),cycleBest(k),chkBest(k));
-function lastAcc(name,excl){let best=null;for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.n!==name)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r}}}}return best}
+function lastAcc(name,excl){let best=null;const nk=nmKey(name);for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(nmKey(e.n)!==nk)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r}}}}return best}
 function curWeek(){const st=parseD(S.set.start),t=parseD(todayStr());if(!st)return 1;const diff=Math.round((t-st)/864e5);return Math.min(12,Math.max(1,Math.floor(diff/7)+1))}
 function nextDay(w){const A=all();for(const d of DAYS)if(!complete(A[sid(S.set.cycle,w,d)]))return d;return 'C'}
 function wtList(){const o={};for(const c of Object.values(S.chk))if(c&&+c.bw>0&&parseD(c.date))o[c.date]=+c.bw;for(const w of Object.values(S.wt))if(w&&+w.kg>0&&parseD(w.date))o[w.date]=+w.kg;return Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1).map(([date,kg])=>({date,kg,t:parseD(date).getTime(),v:kg}))}
@@ -581,20 +591,21 @@ const chkList=()=>Object.values(S.chk).filter(c=>c&&parseD(c.date)).sort((a,b)=>
 const condList=()=>Object.values(all()).filter(s=>s&&s.cond&&+s.cond.fat>0&&parseD(s.date)).sort((a,b)=>tkey(a).localeCompare(tkey(b)));
 function tops(s){return Object.values(s.ex||{}).filter(e=>isMain(e.k)&&!e.alt).map(e=>{const d=(e.sets||[]).filter(t=>t.d);if(!d.length)return '';return `${TAG[e.k]} ${fmt(Math.max(...d.map(t=>+t.w||0)))}kg・${d.length}セット`}).filter(Boolean).join(' / ')}
 function skipText(s){return Object.values((s&&s.ex)||{}).filter(e=>e.skip).map(e=>e.alt||nm(e.k)).join('、')}
-function altText(s){return Object.values((s&&s.ex)||{}).filter(e=>e.alt).map(e=>{const d=(e.sets||[]).filter(t=>t.d);const w=d.length?Math.max(...d.map(t=>+t.w||0)):0;return `${nm(e.k)}→${e.alt}${d.length?`（${w?fmt(w)+'kg':'自重'}・${d.length}セット）`:''}`}).join(' / ')}
+function altText(s){return Object.values((s&&s.ex)||{}).filter(e=>e.alt&&nmKey(e.alt)!==nmKey(nm(e.k))).map(e=>{const d=(e.sets||[]).filter(t=>t.d);const w=d.length?Math.max(...d.map(t=>+t.w||0)):0;return `${nm(e.k)}→${e.alt}${d.length?`（${w?fmt(w)+'kg':'自重'}・${d.length}セット）`:''}`}).join(' / ')}
 function condText(c){if(!c||!c.fat)return '';return `疲労${c.fat}/5${+c.sleep>0?`・睡眠${fmt(c.sleep)}h`:''}${PARTS.filter(([p])=>+(c.sore||{})[p]>0).map(([p,n])=>`・${n}${c.sore[p]}`).join('')}${c.pain?'・関節痛あり':''}`}
 
 function model(w,d){
   const c=S.set.cycle,id=sid(c,w,d),P=plan(w,d),sv=all()[id];
   const ex=P.list.map((e,i)=>{
-    const key=i+'_'+e.k,se0=sv&&sv.ex&&sv.ex[key],alt=se0&&se0.alt?String(se0.alt):'',main=isMain(e.k)&&!alt,name=alt||nm(e.k);
+    const key=i+'_'+e.k,se0=sv&&sv.ex&&sv.ex[key],alt=se0&&se0.alt&&nmKey(se0.alt)!==nmKey(nm(e.k))?String(se0.alt):'',main=isMain(e.k)&&!alt,name=alt||nm(e.k);
     let tw=null,tws=null,ad=null;
     if(main){if(e.test){const b=est(e.k);tws=ATT.map(a=>rnd(b*a/100))}else{ad=tgt(w,d,e.k,e.pct,+e.r);tw=ad.w}}
-    const last=main?null:lastAcc(name,id),se=sv&&sv.ex&&sv.ex[key];
+    const last=main?null:lastAcc(name,id),se=sv&&sv.ex&&sv.ex[key],base=!main&&!alt&&+S.set.accw[e.k]>0?+S.set.accw[e.k]:0;
     const rr=typeof e.r==='number'?e.r:(parseInt(e.r,10)||null);
     const sets=se&&Array.isArray(se.sets)?se.sets.map(t=>({w:t.w??null,r:t.r??null,d:!!t.d})):Array.from({length:e.s},(_,j)=>({w:main?(tws?tws[j]:tw):(last?last.w:null),r:main?e.r:rr,d:false}));
+    if(base&&!se)sets.forEach(t=>{t.w=base});
     const feel=main&&!e.test&&se&&+se.feel>=1&&+se.feel<=3?+se.feel:0,skip=!!(se&&se.skip);
-    return{...e,key,main,name,alt,tw,tws,ad,feel,skip,last,sets};
+    return{...e,key,main,name,alt,tw,tws,ad,feel,skip,base,last,sets};
   });
   return{id,c,P,ex,sv};
 }
@@ -655,7 +666,7 @@ function exHTML(e,id){
   if(e.skip)return `<article class="ex skip" style="--c:${c}"><div class="exh"><div><h3>${e.main?`<span class="tag">${TAG[e.k]}</span>`:''}${esc(e.name)}</h3><p class="sch"><span class="skipb">× 今日はやらない</span>予定 ${esc(String(e.s))}×${esc(String(e.r))}・記録に残ります</p></div></div><div class="exf"><button type="button" data-skip="${e.key}" data-v="0">やる（元に戻す）</button></div></article>`;
   const sch=e.alt?`今日の代わりの種目 · 予定 ${e.s}×${e.r}${isMain(e.k)?'（BIG3の集計には含めません）':''}`:e.main?(e.test?`3試技 · 推定1RMの${ATT.join('% / ')}%`:`${e.s}×${e.r} · ${e.pct}%`):`${e.s}×${e.r}${bw?'（重量欄は加重分。自重は空欄）':''}`;
   const big=e.main?(e.test?e.tws[2]:e.tw):null;
-  const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
+  const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:e.base?`<div class="tgt sm"><small>基準</small>${esc(fmt(e.base))}kg${e.last?`<small>前回 ${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</small>`:''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
   const pw=e.main?(e.test?e.tws[0]:e.tw):null;
   const rows=e.sets.map((t,i)=>`<li class="set${t.d?' d':''}"><span class="no">${e.test?(['1st','2nd','3rd'][i]||i+1):i+1}</span><input id="w-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" value="${t.w==null?'':esc(t.w)}" placeholder="${bw?'自重':'kg'}" aria-label="${esc(e.name)} ${i+1}セット目の重量"><span class="u">kg ×</span><input id="r-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" value="${t.r==null?'':esc(t.r)}" placeholder="回" aria-label="${esc(e.name)} ${i+1}セット目の回数"><button class="ck" data-k="${e.key}" data-i="${i}" aria-pressed="${t.d}" aria-label="${esc(e.name)} ${i+1}セット目を完了">${CK}</button></li>`).join('');
   return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.alt?`${esc(e.name)}<span class="altof">${esc(nm(e.k))}の代わり</span>`:''}${e.alt?'':(e.main?`<span class="tag">${TAG[e.k]}</span>`:'')+esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}${e.ad&&e.ad.w!==e.ad.base?`<span class="adjn">自動調整 ${fmt(e.ad.base)}→${fmt(e.ad.w)}kg：${esc(e.ad.why.join('、'))}</span>`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<ol class="sets">${rows}</ol>${e.main&&!e.test?feelHTML(e):''}${S.altOpen===e.key?altPanel(e):''}<div class="exf">${dn===0?`<button type="button" class="skipx" data-skip="${e.key}" data-v="1" aria-label="${esc(e.name)}は今日やらない">× やらない</button>`:''}<button data-alt-open="${e.key}">${e.alt?'種目を戻す・変える':'種目を変える'}</button><button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
@@ -843,7 +854,7 @@ function renderPlan(){
   $('#adjbox').innerHTML=adjHTML();
 }
 const RS_OPT={big3:[120,150,180,210,240,300],bench:[60,90,120,150,180,240],back:[60,90,120,150,180],legs:[90,120,150,180,210,240],arms:[45,60,90,120,150]};
-function renderSettings(){const s=S.set;for(const g of Object.keys(RS_OPT)){const el=$('#rs-'+g),opts=[...new Set([...RS_OPT[g],s.rest[g]])].sort((a,b)=>a-b);el.innerHTML=opts.map(v=>`<option value="${v}">${mmss(v)}</option>`).join('');el.value=String(s.rest[g])}$('#rs-auto').value=s.rest.auto?'1':'0';$('#rs-snd').value=s.rest.sound?'1':'0';$('#rs-ios').value=s.rest.ios?'1':'0';{const ls=[...new Set(RGS.map(g=>s.rest[g]))].sort((a,b)=>b-a);$('#ios-n1').textContent=iosName(ls[0]);$('#ios-n2').textContent=ls.slice(1).map(iosName).join('」「')||'（なし）'}for(const k of KS)$('#min-'+k).value=s.minw[k]>0?s.minw[k]:'';for(const k of KS){$('#tm-'+k).value=s.tm[k];$('#goal-'+k).value=s.goal[k]}$('#st-start').value=s.start;$('#st-pull').value=s.pull;$('#st-auto').value=s.auto!==false?'1':'0';$('#st-cycle').textContent=s.cycle;$('#goalsum').textContent=fmt(gsum())}
+function renderSettings(){const s=S.set;for(const g of Object.keys(RS_OPT)){const el=$('#rs-'+g),opts=[...new Set([...RS_OPT[g],s.rest[g]])].sort((a,b)=>a-b);el.innerHTML=opts.map(v=>`<option value="${v}">${mmss(v)}</option>`).join('');el.value=String(s.rest[g])}$('#rs-auto').value=s.rest.auto?'1':'0';$('#rs-snd').value=s.rest.sound?'1':'0';$('#rs-ios').value=s.rest.ios?'1':'0';{const ls=[...new Set(RGS.map(g=>s.rest[g]))].sort((a,b)=>b-a);$('#ios-n1').textContent=iosName(ls[0]);$('#ios-n2').textContent=ls.slice(1).map(iosName).join('」「')||'（なし）'}for(const k of KS)$('#min-'+k).value=s.minw[k]>0?s.minw[k]:'';for(const k of AKS)$('#acw-'+k).value=s.accw[k]>0?s.accw[k]:'';for(const k of KS){$('#tm-'+k).value=s.tm[k];$('#goal-'+k).value=s.goal[k]}$('#st-start').value=s.start;$('#st-pull').value=s.pull;$('#st-auto').value=s.auto!==false?'1':'0';$('#st-cycle').textContent=s.cycle;$('#goalsum').textContent=fmt(gsum())}
 function editIn(sel){const a=document.activeElement;return !!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest(sel))}
 function renderAll(){ADJ=null;renderRib();if(!editIn('#v-log'))renderLog();renderProgress();renderCalGrid();if(!editIn('#det'))renderCalDetail();renderNow();renderGraphs();renderPlan();if(!editIn('#v-prefs'))renderSettings()}
 function rerender(){ADJ=null;S.pend=editIn('#v-log')||editIn('#v-prefs')||editIn('#det');renderAll()}
@@ -852,6 +863,7 @@ function aiText(){
   const nmS=k=>LIFT[k]||nm(k);
   L.push(`BIG3 350 ログ — Claude用まとめ（${todayStr()} ${pad(now.getHours())}:${pad(now.getMinutes())} 書き出し）`);
   L.push(`設定：サイクル${st.cycle}・開始日 ${st.start}・今は W${curWeek()}・基準の1RM ${KS.map(k=>`${TAG[k]}${fmt(st.tm[k])}${effTM(k)!==st.tm[k]?`→${fmt(effTM(k))}`:''}`).join(' / ')}kg・目標 ${KS.map(k=>TAG[k]+fmt(st.goal[k])).join(' / ')}kg・自動調整${st.auto!==false?'オン':'オフ'}${KS.some(k=>st.minw[k]>0)?'・最低重量 '+KS.filter(k=>st.minw[k]>0).map(k=>TAG[k]+fmt(st.minw[k])).join(' / ')+'kg':''}`);
+  if(AKS.some(k=>st.accw[k]>0))L.push('補助種目の基準重量：'+AKS.filter(k=>st.accw[k]>0).map(k=>`${nm(k)} ${fmt(st.accw[k])}kg`).join(' / '));
   L.push(`休憩：SQ・DL ${mmss(st.rest.big3)} / ベンチ ${mmss(st.rest.bench)} / 背中 ${mmss(st.rest.back)} / 脚 ${mmss(st.rest.legs)} / 腕・肩 ${mmss(st.rest.arms)}`);
   const ws=wtList().filter(x=>parseD(x.date)>=lim);if(ws.length)L.push('朝の体重：'+ws.map(x=>`${fmtD(x.date)} ${fmt(x.kg)}`).join(' / ')+'kg');
   const cl=chkList().slice(-2);for(const c of cl){const l=KS.filter(k=>c.lifts&&c.lifts[k]).map(k=>`${TAG[k]} ${fmt(c.lifts[k].w)}×${c.lifts[k].r}`).join('・');if(l||c.note)L.push(`現在地 ${fmtD(c.date)}：${l}${c.note?` メモ「${c.note}」`:''}`)}
@@ -866,7 +878,7 @@ function aiText(){
     for(const key of keys){
       const e=s.ex[key],i=parseInt(key,10),pe=P.list[i]&&P.list[i].k===e.k?P.list[i]:null;
       let plan_='';if(pe){plan_=`予定 ${pe.s}×${pe.r}`;if(isMain(e.k)&&!pe.test&&!e.alt)plan_+=` ${fmt(tgt(w,d,e.k,pe.pct,+pe.r).w)}kg`}
-      const name=e.alt?`${e.alt}（${nmS(e.k)}の代わり）`:nmS(e.k);
+      const name=e.alt&&nmKey(e.alt)!==nmKey(nm(e.k))?`${e.alt}（${nmS(e.k)}の代わり）`:(e.alt||e.n||nmS(e.k));
       if(e.skip){L.push(`  ${name}：やらなかった（${plan_}）`);continue}
       const dn=(e.sets||[]).filter(t=>t.d),un=(e.sets||[]).length-dn.length;
       const fs=dn.map(t=>`${+t.w>0?fmt(+t.w):'自重'}×${t.r??'?'}`);
@@ -912,7 +924,7 @@ $('#rib').addEventListener('click',ev=>{const b=ev.target.closest('button[data-w
 $('#sdate').addEventListener('change',e=>{const {m,doc}=editable();doc.date=parseD(e.target.value)?e.target.value:todayStr();queue(m.id,true);blurAct();renderAll()});
 $('#sbw').addEventListener('input',e=>setWeight($('#sdate').value||todayStr(),e.target.value));
 $('#snote').addEventListener('input',e=>{const {m,doc}=editable();doc.note=e.target.value.slice(0,2000);queue(m.id)});
-$('#setf').addEventListener('submit',ev=>{ev.preventDefault();const s=norm(S.set);for(const k of KS){const t=num($('#tm-'+k).value),g=num($('#goal-'+k).value);if(t>0)s.tm[k]=t;if(g>0)s.goal[k]=g}s.start=parseD($('#st-start').value)?$('#st-start').value:s.start;s.pull=$('#st-pull').value==='lat'?'lat':'pull';s.auto=$('#st-auto').value!=='0';for(const g of RGS){const v=parseInt($('#rs-'+g).value,10);if(v>0)s.rest[g]=v}s.rest.rv=2;for(const k of KS){const v=num($('#min-'+k).value);s.minw[k]=v>0?v:0}s.rest.auto=$('#rs-auto').value==='1';s.rest.sound=$('#rs-snd').value==='1';s.rest.ios=$('#rs-ios').value==='1';S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#setmsg').textContent=S.db&&!S.ro?'保存しました。すべての端末に反映されます。':'この端末では保存できません。';blurAct();renderAll()});
+$('#setf').addEventListener('submit',ev=>{ev.preventDefault();const s=norm(S.set);for(const k of KS){const t=num($('#tm-'+k).value),g=num($('#goal-'+k).value);if(t>0)s.tm[k]=t;if(g>0)s.goal[k]=g}s.start=parseD($('#st-start').value)?$('#st-start').value:s.start;s.pull=$('#st-pull').value==='lat'?'lat':'pull';s.auto=$('#st-auto').value!=='0';for(const g of RGS){const v=parseInt($('#rs-'+g).value,10);if(v>0)s.rest[g]=v}s.rest.rv=2;for(const k of KS){const v=num($('#min-'+k).value);s.minw[k]=v>0?v:0}for(const k of AKS){const v=num($('#acw-'+k).value);s.accw[k]=v>0?v:0}s.rest.auto=$('#rs-auto').value==='1';s.rest.sound=$('#rs-snd').value==='1';s.rest.ios=$('#rs-ios').value==='1';S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#setmsg').textContent=S.db&&!S.ro?'保存しました。すべての端末に反映されます。':'この端末では保存できません。';blurAct();renderAll()});
 function nextTM(){const s=all()[sid(S.set.cycle,12,'C')],o={};for(const k of KS){let best=0;if(s&&s.ex)for(const e of Object.values(s.ex))if(e.k===k&&!e.alt)for(const t of e.sets||[])if(t.d&&+t.r>=1&&+t.w>best)best=+t.w;o[k]=best||Math.floor(est(k)/2.5)*2.5}return o}
 $('#nextc').addEventListener('click',()=>{
   const t=nextTM();
@@ -1046,7 +1058,7 @@ $('#bk-in').addEventListener('change',async e=>{
 });
 
 /* ---- substitutes & ending a session early ---- */
-const ALT={sq:['レッグプレス','ハックスクワット','ゴブレットスクワット'],bp:['ダンベルベンチプレス','インクラインベンチプレス','チェストプレス（マシン）'],dl:['トラップバーデッドリフト','ラックプル','ルーマニアンデッドリフト'],vp:['ラットプルダウン','懸垂','アシスト懸垂','斜め懸垂'],side:['ケーブルサイドレイズ','マシンサイドレイズ','ダンベルサイドレイズ（座り）'],curl:['EZバーカール','ダンベルカール','ハンマーカール','ケーブルカール'],ext:['ケーブルプレスダウン','ダンベルフレンチプレス','EZバー スカルクラッシャー'],bul:['ランジ','スプリットスクワット','レッグプレス'],rdl:['ダンベルRDL','レッグカール','グッドモーニング']};
+const ALT={sq:['レッグプレス','ハックスクワット','ゴブレットスクワット'],bp:['ダンベルベンチプレス','インクラインベンチプレス','チェストプレス（マシン）'],dl:['トラップバーデッドリフト','ラックプル','ルーマニアンデッドリフト'],vp:['ラットプルダウン','懸垂','アシスト懸垂','斜め懸垂'],side:['ケーブルサイドレイズ','マシンサイドレイズ','ダンベルサイドレイズ（座り）'],curl:['インクラインアームカール','ダンベルカール','ハンマーカール','ケーブルカール'],ext:['ケーブルプレスダウン','ダンベルフレンチプレス','EZバー スカルクラッシャー'],bul:['ランジ','スプリットスクワット','レッグプレス'],rdl:['ダンベルRDL','レッグカール','グッドモーニング']};
 function altPanel(e){
   const base=nm(e.k),opts=[...new Set([...(ALT[e.k]||[]),...(e.k==='vp'?['懸垂','ラットプルダウン']:[])])].filter(o=>o!==base&&o!==e.alt);
   return `<div class="altp"><p class="small mute" style="margin:0">今日だけ別の種目にします。記録はその種目の名前で残り、重量は前回その種目をやったときの値が入ります。${isMain(e.k)?'BIG3の推定1RMや週のセット数には含めません。':''}</p><div class="altc">${opts.map(o=>`<button type="button" data-alt-pick="${esc(o)}" data-k="${e.key}">${esc(o)}</button>`).join('')}</div><div class="altr"><input id="alt-in-${e.key}" class="alt-in" data-k="${e.key}" maxlength="40" autocomplete="off" placeholder="種目名を入力（例：EZバーカール）" value="${e.alt?esc(e.alt):''}" aria-label="代わりの種目名"><button type="button" data-alt-set="${e.key}">決定</button></div>${e.alt?`<button type="button" data-alt-clear="${e.key}">${esc(base)}に戻す</button>`:''}</div>`;
