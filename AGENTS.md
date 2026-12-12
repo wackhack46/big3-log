@@ -30,7 +30,7 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - localStorage のキー：`big3:key`（同期コード）、`big3:data`（同期なしモードの保存先）
 - URL の `?k=同期コード` の扱い、`fireDB()`, `localDB()`, `subscribe()`, `write()`, `pushDoc()`, `queue()` の処理
 - バックアップ JSON の形式（`{app, version, exported, docs}`）
-- 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `ios`, `big3`, `back`, `legs`, `arms` 秒）
+- 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `ios`, `big3`（スクワット・デッド）, `bench`, `back`, `legs`, `arms` 秒、`rv` は移行済みの印）と `minw`（BIG3の最低重量 kg。0で無効）
 - iPhone のショートカット名の決まり：`BIG3休憩{分}分{秒}秒`（例 `BIG3休憩3分`）。`iosName()` で作る。変えるとユーザーが作ったショートカットが動かなくなる
 - localStorage の `big3:timer`（休憩タイマーの残り時間）
 - セッションの `closed`（手動で終了した日。`closedAt` は終了した時刻）。カレンダーや次の Day の判定では「完了」と同じ扱い
@@ -45,17 +45,18 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 `calm` `calp` `calt` `caln` `cgrid` `msum` `det` `cdt` `cal-bw` `cdl`
 `cform` `c-date` `c-bw` `c-sq-w` `c-sq-r` `c-sq-e` `c-bp-w` `c-bp-r` `c-bp-e` `c-dl-w` `c-dl-r` `c-dl-e` `c-tot` `c-totl` `c-ratio` `c-note` `c-msg` `c-apply` `c-applyw` `c-applyd` `c-hist`
 `range` `gstats` `g-bw` `g-tot` `g-1rm` `g-top` `heat` `pbase` `vt` `phases`
-`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-auto` `st-cycle` `setmsg` `nextc` `nextmsg`
+`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-auto` `min-sq` `min-bp` `min-dl` `st-cycle` `setmsg` `nextc` `nextmsg`
 `sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
-`rs-big3` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd` `rs-ios` `ios-n1` `ios-n2`（休憩タイマーの設定。`rs-ios` はiPhoneの時計アプリのタイマーをショートカット経由で開始する設定）
+`rs-big3` `rs-bench` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd` `rs-ios` `ios-n1` `ios-n2`（休憩タイマーの設定。`rs-ios` はiPhoneの時計アプリのタイマーをショートカット経由で開始する設定）
 `rt` `rt-lab` `rt-t` `rt-p` `rt-plus` `rt-end`（休憩タイマーのバー。`body.rt-on` のときに表示）
-`sesend` `ses-close`（セッションを終える・再開する）、`adjbox`（プログラムタブの自動調整の一覧）、`alt-in-{種目キー}`（代わりの種目名の入力欄。クラス `alt-in`）
+`sesend` `ses-close`（セッションを終える・再開する）、`adjbox`（プログラムタブの自動調整の一覧）、`ai-copy` `ai-msg` `ai-text`（Claude に渡す：直近の記録をコピー）、`alt-in-{種目キー}`（代わりの種目名の入力欄。クラス `alt-in`）
 画面のセクション：`v-log` `v-progress` `v-cal` `v-now` `v-graphs` `v-plan` `v-prefs`
 
 ### data 属性とセレクタ（そのまま残す）
 - `data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-alt-open` `data-alt-pick` `data-alt-set` `data-alt-clear`（代わりの種目）、`data-feel` + `data-v`（きつさ）、`data-skip` + `data-v`（やらない＝1・元に戻す＝0）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
 - クラス `ck`（セット完了ボタン）、`fig`（グラフの箱。ResizeObserver が監視）、`nav.tabs a`（タブ）、`#range button`
 - `aria-pressed` / `aria-current` は状態を表すので残す（見た目はこれをセレクタに使ってよい）
+- 下のタブの「記録」（`nav.tabs a[href="#log"]`）を押すと、今のセッションに移動する（`jumpCurrent()`）。リンク先は `#log` のまま
 - `body[data-view]` と URL ハッシュ：`#log` `#cal` `#now` `#graphs` `#plan` `#prefs`
 - 入力欄には `inputmode` と 16px 以上の文字サイズを保つ（iPhone で拡大されないように）
 
