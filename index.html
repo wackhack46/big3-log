@@ -309,6 +309,7 @@ body[data-view=graphs] #v-graphs{order:-1}
 </style>
 <h2 class="vh">12週プログラム</h2>
 <p class="mute" id="pbase"></p>
+<div class="adjw"><h3 style="margin-top:8px">記録からの自動調整</h3><p class="small mute" style="margin:0 0 6px">前の週の記録から、次の週の重量を自動で決めます（設定でオフにできます）。</p><ol class="adjr small"><li><b>予定より重い重量で全セット・全レップできた</b> → 翌週の同じ曜日（Day）はその重量から。</li><li><b>全セット達成して、最後のセットのきつさが「余裕」</b> → 基準の1RMを＋5kg（ベンチは＋2.5kg）。以降の週すべてに効きます。</li><li><b>予定の回数に2セット以上届かなかった</b> → 翌週も同じ重量。2週続いたら基準を−5kg（ベンチは−2.5kg）。</li></ol><p class="small mute" style="margin:0 0 8px">関節痛か「強い」筋肉痛を記録した週は上げません。</p><div id="adjbox"></div></div>
 <div class="scroll"><table class="vt" id="vt"></table></div>
 <div id="phases"></div>
 <h3>疲労管理</h3>
@@ -327,7 +328,7 @@ body[data-view=graphs] #v-graphs{order:-1}
   <div><h4>ベンチ：可動域を短くする</h4><p>手幅はやや広め（人差し指を81cmラインの内側付近）、肩甲骨を寄せて下げ、胸を張ってアーチを作る。腕が長いぶん肘は45〜60°に絞り、みぞおち寄りに下ろす。</p></div>
   <div><h4>デッド：長い腕を活かす</h4><p>コンベンショナルで腰の位置を高めに。ルーマニアンデッドでハムストリングと背中の保持力を作る。Day Cの軽い3レップは床から速く引くフォーム練習。</p></div>
   <div><h4>逆三角形の「幅」を作る</h4><p>懸垂（またはラットプル）を週3回・10〜12セット、サイドレイズを週8〜12セット。骨格ストレートは胸や腕に厚みが付きやすいので、幅を作る広背筋と肩の横を優先。</p></div>
-  <div><h4>重量の調整ルール</h4><p>予定回数を2セット以上こなせなかったら翌週も同じ重量。全セットが軽く（余力4回以上）感じたら+2.5kg。12週目のテスト結果を設定に反映して次のサイクルへ。</p></div>
+  <div><h4>重量の調整ルール</h4><p>週ごとの増減はアプリが記録から自動で決めます（上の「記録からの自動調整」）。重量・回数を正確に入れ、BIG3は最後のセットのきつさを選ぶだけ。12週目のテスト結果を設定に反映して次のサイクルへ。</p></div>
   <div><h4>期間の目安</h4><p>12週×3サイクル（約9か月）で350kgを狙うペース。体重が少しずつ増えるくらい食べ（タンパク質は体重×2g前後）、7時間以上眠ると伸びが速い。</p></div>
 </div>
 </section>
@@ -355,6 +356,7 @@ legend{font-weight:700;padding:0 4px}
     <label class="fl" for="st-start">サイクル開始日<input type="date" id="st-start"></label>
     <label class="fl" for="st-pull">縦の引き種目<select id="st-pull"><option value="pull">懸垂</option><option value="lat">ラットプルダウン</option></select></label>
     <div class="fl">現在のサイクル<span class="num" style="font-size:28px;color:var(--ink)" id="st-cycle">1</span></div>
+    <label class="fl" for="st-auto">記録から重量を自動調整<select id="st-auto"><option value="1">オン</option><option value="0">オフ</option></select></label>
   </fieldset>
   <fieldset><legend>休憩タイマー</legend>
     <label class="fl" for="rs-big3">BIG3<select id="rs-big3"></select></label>
@@ -426,6 +428,9 @@ body.rt-on .main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}
 .altc button,.altp>button{min-height:44px;font-size:14px}
 .altr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .altr input{min-height:44px}
+.adjn{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--acc)}
+.feel{margin:10px 0 2px}.feel>p{margin:0 0 6px}.feel .chips button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.feel .chips button small{font-size:11px;font-weight:400;opacity:.75}
+.adjw{margin:6px 0 4px}.adjr{margin:0 0 6px;padding-left:1.4em;display:grid;gap:4px}.adjl{margin:0;padding-left:1.2em;display:grid;gap:6px}#v-plan td.adj{color:var(--acc);font-weight:700}
 .sesend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
 .sesend button{min-height:48px;font-weight:700}
 .sesend.closed{border-style:dashed}
@@ -484,7 +489,7 @@ const FAT=['','元気','普通','やや疲れ','疲れている','限界'],SORE=
 const LV=[['GO','var(--acc)','予定どおりでOK'],['調整','var(--dl)','少し調整'],['注意','var(--sq)','痛みに注意'],['休養','var(--sq)','休むか軽めに']];
 const DEF={tm:{sq:85,bp:65,dl:115},goal:{sq:120,bp:85,dl:145},start:todayStr(),cycle:1,pull:'pull',hist:[]};
 const RDEF={auto:true,sound:true,ios:false,big3:180,back:120,legs:180,arms:120};
-function norm(d){d=d&&typeof d==='object'?d:{};const o={...DEF,...d,tm:{...DEF.tm,...(d.tm||{})},goal:{...DEF.goal,...(d.goal||{})},hist:Array.isArray(d.hist)?d.hist.slice():[]};for(const k of KS){o.tm[k]=Number(o.tm[k])||DEF.tm[k];o.goal[k]=Number(o.goal[k])||DEF.goal[k]}o.cycle=Math.max(1,parseInt(o.cycle,10)||1);o.pull=o.pull==='lat'?'lat':'pull';if(!parseD(o.start))o.start=DEF.start;const r={...RDEF,...((d.rest&&typeof d.rest==='object')?d.rest:{})};for(const g of ['big3','back','legs','arms'])r[g]=Math.min(600,Math.max(30,parseInt(r[g],10)||RDEF[g]));r.auto=r.auto!==false;r.sound=r.sound!==false;r.ios=r.ios===true;o.rest=r;return o}
+function norm(d){d=d&&typeof d==='object'?d:{};const o={...DEF,...d,tm:{...DEF.tm,...(d.tm||{})},goal:{...DEF.goal,...(d.goal||{})},hist:Array.isArray(d.hist)?d.hist.slice():[]};for(const k of KS){o.tm[k]=Number(o.tm[k])||DEF.tm[k];o.goal[k]=Number(o.goal[k])||DEF.goal[k]}o.cycle=Math.max(1,parseInt(o.cycle,10)||1);o.pull=o.pull==='lat'?'lat':'pull';if(!parseD(o.start))o.start=DEF.start;const r={...RDEF,...((d.rest&&typeof d.rest==='object')?d.rest:{})};for(const g of ['big3','back','legs','arms'])r[g]=Math.min(600,Math.max(30,parseInt(r[g],10)||RDEF[g]));r.auto=r.auto!==false;r.sound=r.sound!==false;r.ios=r.ios===true;o.rest=r;o.auto=o.auto!==false;return o}
 const S={inflight:0,waitSince:0,lastSync:0,syncNote:'',err:'',persist:null,synced:false,stale:false,mode:'',set:norm({}),sess:{},chk:{},wt:{},w:1,d:'A',view:'log',follow:true,db:null,ro:false,picked:false,gotS:false,gotX:false,gotC:false,gotW:false,flash:new Set(),pend:false,arm:false,cdirty:false,delArm:null,range:'all',condOpen:{},calM:{y:new Date().getFullYear(),m:new Date().getMonth()},calSel:todayStr()};
 const local={},timers={},wq={},mine=new Set(),wtT={};
 const sid=(c,w,d)=>`c${c}w${pad(w)}${d}`;
@@ -505,9 +510,57 @@ function plan(w,d){
   const pi=Math.min(2,Math.floor((w-1)/4)),wi=(w-1)%4,ph=PH[pi];
   return{ph,pi,list:ph.d[d].map(e=>({...e,test:false,pct:Array.isArray(e.p)?e.p[wi]:null}))};
 }
+/* 記録からの自動調整。週wの目標は「週w-1までの記録」だけから決まる（同じ週の入力で目標は動かない）。保存はせず毎回記録から計算するので、どの端末でも同じ結果になる。 */
+const STEP={sq:5,bp:2.5,dl:5},FEEL=['余裕','ちょうど','限界'];
+const sc=(w,r)=>w*(1+Math.min(r,12)/30);
+let ADJ=null;
+function tgtOf(a,w,d,k,pct,R){
+  const base=rnd(S.set.tm[k]*pct/100),off=a?a.off[k]:0;let v=rnd((S.set.tm[k]+off)*pct/100);const why=[];
+  if(off)why.push(`基準の1RMを${off>0?'＋':'−'}${fmt(Math.abs(off))}kg`);
+  const f=a&&w<12&&a.fix[d]&&a.fix[d][k];
+  if(f){if(f.fl&&R<=f.R&&f.fl>v){v=f.fl;why.push(f.why)}if(f.cap&&f.cap<v){v=f.cap;why.push(f.why)}}
+  return{w:v,base,why};
+}
+function adj(){
+  if(ADJ)return ADJ;
+  const c=S.set.cycle,A=all(),on=S.set.auto!==false,off={sq:0,bp:0,dl:0},prevFail={sq:false,bp:false,dl:false},W=[null];
+  let fixN={},logN=[];
+  for(let w=1;w<=12;w++){
+    const cur={off:{...off},fix:fixN,log:logN};W.push(cur);fixN={};logN=[];
+    if(!on||w>=11)continue;
+    for(const k of KS){
+      const ins=[];
+      for(const d of DAYS){
+        const P=plan(w,d),i=P.list.findIndex(e=>e.k===k);if(i<0)continue;
+        const pe=P.list[i],s=A[sid(c,w,d)],se=s&&s.ex&&s.ex[i+'_'+k];
+        if(!se||se.alt)continue;
+        const done=(se.sets||[]).filter(t=>t.d&&+t.w>0&&+t.r>0);if(!done.length)continue;
+        const R=+pe.r,T=tgtOf(cur,w,d,k,pe.pct,R).w,ref=sc(T,R);
+        const short=done.filter(t=>+t.r<R&&sc(+t.w,+t.r)<ref*0.98).length;
+        ins.push({d,T,R,N:pe.s,n:done.length,short,complete:done.length>=pe.s&&!short,allReps:done.every(t=>+t.r>=R),minW:Math.min(...done.map(t=>+t.w)),feel:+se.feel||0,cond:s.cond});
+      }
+      if(!ins.length){prevFail[k]=false;continue}
+      const bad=x=>x.short>=2||(x.feel===3&&x.short>=1);
+      const fail=ins.some(bad);
+      const block=ins.some(x=>x.cond&&(x.cond.pain||USE[k].some(p=>(+((x.cond.sore||{})[p])||0)>=3)));
+      const easy=!fail&&ins.every(x=>x.complete)&&ins.some(x=>x.feel===1)&&!ins.some(x=>x.feel===3);
+      if(fail){
+        for(const x of ins)if(bad(x))(fixN[x.d]||(fixN[x.d]={}))[k]={cap:x.T,R:x.R,why:`W${w}で予定の回数に届かなかったので同じ重量`};
+        if(prevFail[k]){off[k]-=STEP[k];logN.push({k,dv:-STEP[k],why:`W${w-1}・W${w}と2週続けて予定の回数に届かなかった`})}
+      }else{
+        if(easy&&!block){off[k]+=STEP[k];logN.push({k,dv:STEP[k],why:`W${w}に全セット達成し、きつさ「余裕」`})}
+        for(const x of ins)if(x.complete&&x.allReps&&x.feel!==3&&x.minW>x.T)(fixN[x.d]||(fixN[x.d]={}))[k]={fl:x.minW,R:x.R,why:`W${w}に${fmt(x.minW)}kg×${x.R}回×${x.n}セットを達成`};
+      }
+      prevFail[k]=fail;
+    }
+  }
+  return ADJ=W;
+}
+const tgt=(w,d,k,pct,R)=>tgtOf(adj()[w],w,d,k,pct,R);
+const effTM=k=>S.set.tm[k]+adj()[12].off[k];
 function cycleBest(k){/* substitutes (e.alt) never count */let b=0;for(const s of Object.values(all())){if(!s||s.cycle!==S.set.cycle||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.k!==k||e.alt)continue;for(const t of e.sets||[])if(t.d){const v=e1(+t.w,+t.r);if(v>b)b=v}}}return b}
 function chkBest(k){let b=0;for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<S.set.start)continue;const l=c.lifts[k];if(l){const v=e1(+l.w,+l.r);if(v>b)b=v}}return b}
-const est=k=>Math.max(S.set.tm[k],cycleBest(k),chkBest(k));
+const est=k=>Math.max(effTM(k),cycleBest(k),chkBest(k));
 function lastAcc(name,excl){let best=null;for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.n!==name)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r}}}}return best}
 function curWeek(){const st=parseD(S.set.start),t=parseD(todayStr());if(!st)return 1;const diff=Math.round((t-st)/864e5);return Math.min(12,Math.max(1,Math.floor(diff/7)+1))}
 function nextDay(w){const A=all();for(const d of DAYS)if(!complete(A[sid(S.set.cycle,w,d)]))return d;return 'C'}
@@ -523,18 +576,19 @@ function model(w,d){
   const c=S.set.cycle,id=sid(c,w,d),P=plan(w,d),sv=all()[id];
   const ex=P.list.map((e,i)=>{
     const key=i+'_'+e.k,se0=sv&&sv.ex&&sv.ex[key],alt=se0&&se0.alt?String(se0.alt):'',main=isMain(e.k)&&!alt,name=alt||nm(e.k);
-    let tw=null,tws=null;
-    if(main){if(e.test){const b=est(e.k);tws=ATT.map(a=>rnd(b*a/100))}else tw=rnd(S.set.tm[e.k]*e.pct/100)}
+    let tw=null,tws=null,ad=null;
+    if(main){if(e.test){const b=est(e.k);tws=ATT.map(a=>rnd(b*a/100))}else{ad=tgt(w,d,e.k,e.pct,+e.r);tw=ad.w}}
     const last=main?null:lastAcc(name,id),se=sv&&sv.ex&&sv.ex[key];
     const rr=typeof e.r==='number'?e.r:(parseInt(e.r,10)||null);
     const sets=se&&Array.isArray(se.sets)?se.sets.map(t=>({w:t.w??null,r:t.r??null,d:!!t.d})):Array.from({length:e.s},(_,j)=>({w:main?(tws?tws[j]:tw):(last?last.w:null),r:main?e.r:rr,d:false}));
-    return{...e,key,main,name,alt,tw,tws,last,sets};
+    const feel=main&&!e.test&&se&&+se.feel>=1&&+se.feel<=3?+se.feel:0;
+    return{...e,key,main,name,alt,tw,tws,ad,feel,last,sets};
   });
   return{id,c,P,ex,sv};
 }
 function editable(){
   const m=model(S.w,S.d);
-  if(!local[m.id]){const sv=m.sv;local[m.id]={closed:!!(sv&&sv.closed),cycle:m.c,week:S.w,day:S.d,date:(sv&&sv.date)||todayStr(),note:(sv&&sv.note)||'',cond:(sv&&sv.cond)||null,ts:(sv&&sv.ts)||0,ex:Object.fromEntries(m.ex.map(e=>[e.key,{k:e.k,n:e.name,...(e.alt?{alt:e.alt}:{}),sets:e.sets.map(t=>({...t}))}]))}}
+  if(!local[m.id]){const sv=m.sv;local[m.id]={closed:!!(sv&&sv.closed),cycle:m.c,week:S.w,day:S.d,date:(sv&&sv.date)||todayStr(),note:(sv&&sv.note)||'',cond:(sv&&sv.cond)||null,ts:(sv&&sv.ts)||0,ex:Object.fromEntries(m.ex.map(e=>[e.key,{k:e.k,n:e.name,...(e.alt?{alt:e.alt}:{}),...(e.feel?{feel:e.feel}:{}),sets:e.sets.map(t=>({...t}))}]))}}
   return{m,doc:local[m.id]};
 }
 
@@ -591,8 +645,9 @@ function exHTML(e,id){
   const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
   const pw=e.main?(e.test?e.tws[0]:e.tw):null;
   const rows=e.sets.map((t,i)=>`<li class="set${t.d?' d':''}"><span class="no">${e.test?(['1st','2nd','3rd'][i]||i+1):i+1}</span><input id="w-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" value="${t.w==null?'':esc(t.w)}" placeholder="${bw?'自重':'kg'}" aria-label="${esc(e.name)} ${i+1}セット目の重量"><span class="u">kg ×</span><input id="r-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" value="${t.r==null?'':esc(t.r)}" placeholder="回" aria-label="${esc(e.name)} ${i+1}セット目の回数"><button class="ck" data-k="${e.key}" data-i="${i}" aria-pressed="${t.d}" aria-label="${esc(e.name)} ${i+1}セット目を完了">${CK}</button></li>`).join('');
-  return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.alt?`${esc(e.name)}<span class="altof">${esc(nm(e.k))}の代わり</span>`:''}${e.alt?'':(e.main?`<span class="tag">${TAG[e.k]}</span>`:'')+esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<ol class="sets">${rows}</ol>${S.altOpen===e.key?altPanel(e):''}<div class="exf"><button data-alt-open="${e.key}">${e.alt?'種目を戻す・変える':'種目を変える'}</button><button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
+  return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.alt?`${esc(e.name)}<span class="altof">${esc(nm(e.k))}の代わり</span>`:''}${e.alt?'':(e.main?`<span class="tag">${TAG[e.k]}</span>`:'')+esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}${e.ad&&e.ad.w!==e.ad.base?`<span class="adjn">自動調整 ${fmt(e.ad.base)}→${fmt(e.ad.w)}kg：${esc(e.ad.why.join('、'))}</span>`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<ol class="sets">${rows}</ol>${e.main&&!e.test?feelHTML(e):''}${S.altOpen===e.key?altPanel(e):''}<div class="exf"><button data-alt-open="${e.key}">${e.alt?'種目を戻す・変える':'種目を変える'}</button><button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
 }
+function feelHTML(e){return `<div class="feel"><p class="small"><b>最後のセットのきつさ</b><span class="mute">（あと何回できたか）</span></p><div class="chips" style="--n:3">${FEEL.map((l,i)=>`<button type="button" data-feel="${e.key}" data-v="${i+1}" aria-pressed="${e.feel===i+1}">${l}<small>${['3回以上','1〜2回','0回'][i]}</small></button>`).join('')}</div></div>`}
 function advise(c,m){
   if(!c||!c.fat)return null;
   const so=c.sore||{},f=+c.fat||0,sl=+c.sleep||0,msgs=[];let lv=0;
@@ -756,18 +811,29 @@ function renderCalDetail(){
   $('#cdl').innerHTML=h||'<p class="small mute" style="margin:12px 0 0">この日のトレーニング記録はありません。</p>';
 }
 
+function adjHTML(){
+  if(S.set.auto===false)return '<p class="small mute" style="margin:0">自動調整はオフです（設定 → 進め方で切り替え）。重量は基準の1RM×%のまま。</p>';
+  const A=adj(),items=[];
+  for(let w=2;w<=12;w++){
+    for(const l of A[w].log)items.push(`<li><b>W${w}〜</b> ${LIFT[l.k]}：基準の1RM ${l.dv>0?'＋':'−'}${fmt(Math.abs(l.dv))}kg<br><small>${esc(l.why)}</small></li>`);
+    for(const d of DAYS){const P=plan(w,d);P.list.forEach(e=>{if(!isMain(e.k)||e.test)return;const t=tgt(w,d,e.k,e.pct,+e.r),f=A[w].fix[d]&&A[w].fix[d][e.k];if(f&&t.w!==t.base)items.push(`<li><b>W${w} Day ${d}</b> ${LIFT[e.k]}：${fmt(t.base)}→${fmt(t.w)}kg<br><small>${esc(f.why)}</small></li>`)})}
+  }
+  const now=KS.map(k=>{const o=A[12].off[k];return `${LIFT[k]} ${fmt(S.set.tm[k])}${o?`→<b>${fmt(S.set.tm[k]+o)}</b>`:''}`}).join(' / ');
+  return `<p style="margin:0 0 6px">いまの基準の1RM：${now}kg</p>${items.length?`<ul class="adjl">${items.join('')}</ul>`:'<p class="small mute" style="margin:0">まだ調整はありません。記録が入ると、翌週の重量がここと記録タブに反映されます。</p>'}`;
+}
 function renderPlan(){
   const s=S.set,cp=plan(S.w,'A').pi;
   $('#pbase').textContent=`基準の1RM：スクワット ${fmt(s.tm.sq)} / ベンチ ${fmt(s.tm.bp)} / デッド ${fmt(s.tm.dl)}kg（合計 ${fmt(s.tm.sq+s.tm.bp+s.tm.dl)}kg）。重量は2.5kg単位、ウォームアップ別。週3回（例：月・水・金）、Day A→B→Cの順。`;
   $('#vt').innerHTML=`<thead><tr><th>週のセット数</th>${PH.map((p,i)=>`<th>${esc(p.n)}<br><small>W${i*4+1}–${i*4+4}</small></th>`).join('')}</tr></thead><tbody>${KS.map(k=>`<tr><th>${LIFT[k]}</th>${PH.map((p,i)=>{const n=DAYS.reduce((a,d)=>a+p.d[d].filter(e=>e.k===k).reduce((b,e)=>b+e.s,0),0);return `<td class="${i===cp?'cur':''}">週${esc(p.vol[k])}<br><small>このプログラム：${n}セット${k==='sq'&&i===0?' / 8レップ':''}${k==='sq'&&i===2?' / 2〜3レップ':''}</small></td>`}).join('')}</tr>`).join('')}</tbody>`;
   $('#phases').innerHTML=PH.map((p,pi)=>{const weeks=pi<2?[1,2,3,4].map(i=>pi*4+i):[9,10,11];
-    return `<h3>${esc(p.n)}　W${pi*4+1}–${pi*4+4}</h3><p class="small mute" style="margin:0">${esc(p.rpe)}</p><div class="dgrid">${DAYS.map(d=>`<div class="dt"><h4>Day ${d}</h4><div class="scroll"><table><thead><tr><th>種目</th>${weeks.map(w=>`<th class="n">W${w}</th>`).join('')}</tr></thead><tbody>${p.d[d].map(e=>{const main=isMain(e.k);return `<tr><td>${esc(nm(e.k))}<br><small>${e.s}×${esc(e.r)}${e.n?' · '+esc(e.n):''}</small></td>${weeks.map((w,i)=>main?`<td class="n">${fmt(rnd(s.tm[e.k]*e.p[i]/100))}<small>${e.p[i]}%</small></td>`:`<td class="n"><small>—</small></td>`).join('')}</tr>`}).join('')}</tbody></table></div></div>`).join('')}${pi===2?`<div class="dt"><h4>W12 テスト週</h4><p class="small mute" style="margin:0 0 6px">${esc(TEST.rpe)}</p><table><tbody>${DAYS.map(d=>`<tr><th>Day ${d}</th><td>${TEST.d[d].map(e=>esc(nm(e.k))+' '+(e.p==='T'?`3試技（推定1RMの${ATT.join('/')}%）`:isMain(e.k)?`${e.s}×${e.r} ${fmt(rnd(s.tm[e.k]*e.p[0]/100))}kg`:`${e.s}×${esc(e.r)}`)).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}).join('');
+    return `<h3>${esc(p.n)}　W${pi*4+1}–${pi*4+4}</h3><p class="small mute" style="margin:0">${esc(p.rpe)}</p><div class="dgrid">${DAYS.map(d=>`<div class="dt"><h4>Day ${d}</h4><div class="scroll"><table><thead><tr><th>種目</th>${weeks.map(w=>`<th class="n">W${w}</th>`).join('')}</tr></thead><tbody>${p.d[d].map(e=>{const main=isMain(e.k);return `<tr><td>${esc(nm(e.k))}<br><small>${e.s}×${esc(e.r)}${e.n?' · '+esc(e.n):''}</small></td>${weeks.map((w,i)=>{if(!main)return `<td class="n"><small>—</small></td>`;const t=tgt(w,d,e.k,e.p[i],+e.r);return t.w!==t.base?`<td class="n adj" title="${esc(t.why.join('、'))}">${fmt(t.w)}<small>${fmt(t.base)}から</small></td>`:`<td class="n">${fmt(t.w)}<small>${e.p[i]}%</small></td>`}).join('')}</tr>`}).join('')}</tbody></table></div></div>`).join('')}${pi===2?`<div class="dt"><h4>W12 テスト週</h4><p class="small mute" style="margin:0 0 6px">${esc(TEST.rpe)}</p><table><tbody>${DAYS.map(d=>`<tr><th>Day ${d}</th><td>${TEST.d[d].map(e=>esc(nm(e.k))+' '+(e.p==='T'?`3試技（推定1RMの${ATT.join('/')}%）`:isMain(e.k)?`${e.s}×${e.r} ${fmt(tgt(12,d,e.k,e.p[0],+e.r).w)}kg`:`${e.s}×${esc(e.r)}`)).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}).join('');
+  $('#adjbox').innerHTML=adjHTML();
 }
 const RS_OPT={big3:[120,150,180,210,240,300],back:[60,90,120,150,180],legs:[90,120,150,180,210,240],arms:[45,60,90,120,150]};
-function renderSettings(){const s=S.set;for(const g of Object.keys(RS_OPT)){const el=$('#rs-'+g),opts=[...new Set([...RS_OPT[g],s.rest[g]])].sort((a,b)=>a-b);el.innerHTML=opts.map(v=>`<option value="${v}">${mmss(v)}</option>`).join('');el.value=String(s.rest[g])}$('#rs-auto').value=s.rest.auto?'1':'0';$('#rs-snd').value=s.rest.sound?'1':'0';$('#rs-ios').value=s.rest.ios?'1':'0';{const ls=[...new Set(['big3','legs','back','arms'].map(g=>s.rest[g]))].sort((a,b)=>b-a);$('#ios-n1').textContent=iosName(ls[0]);$('#ios-n2').textContent=iosName(ls[ls.length-1])}for(const k of KS){$('#tm-'+k).value=s.tm[k];$('#goal-'+k).value=s.goal[k]}$('#st-start').value=s.start;$('#st-pull').value=s.pull;$('#st-cycle').textContent=s.cycle;$('#goalsum').textContent=fmt(gsum())}
+function renderSettings(){const s=S.set;for(const g of Object.keys(RS_OPT)){const el=$('#rs-'+g),opts=[...new Set([...RS_OPT[g],s.rest[g]])].sort((a,b)=>a-b);el.innerHTML=opts.map(v=>`<option value="${v}">${mmss(v)}</option>`).join('');el.value=String(s.rest[g])}$('#rs-auto').value=s.rest.auto?'1':'0';$('#rs-snd').value=s.rest.sound?'1':'0';$('#rs-ios').value=s.rest.ios?'1':'0';{const ls=[...new Set(['big3','legs','back','arms'].map(g=>s.rest[g]))].sort((a,b)=>b-a);$('#ios-n1').textContent=iosName(ls[0]);$('#ios-n2').textContent=iosName(ls[ls.length-1])}for(const k of KS){$('#tm-'+k).value=s.tm[k];$('#goal-'+k).value=s.goal[k]}$('#st-start').value=s.start;$('#st-pull').value=s.pull;$('#st-auto').value=s.auto!==false?'1':'0';$('#st-cycle').textContent=s.cycle;$('#goalsum').textContent=fmt(gsum())}
 function editIn(sel){const a=document.activeElement;return !!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest(sel))}
-function renderAll(){renderRib();if(!editIn('#v-log'))renderLog();renderProgress();renderCalGrid();if(!editIn('#det'))renderCalDetail();renderNow();renderGraphs();renderPlan();if(!editIn('#v-prefs'))renderSettings()}
-function rerender(){S.pend=editIn('#v-log')||editIn('#v-prefs')||editIn('#det');renderAll()}
+function renderAll(){ADJ=null;renderRib();if(!editIn('#v-log'))renderLog();renderProgress();renderCalGrid();if(!editIn('#det'))renderCalDetail();renderNow();renderGraphs();renderPlan();if(!editIn('#v-prefs'))renderSettings()}
+function rerender(){ADJ=null;S.pend=editIn('#v-log')||editIn('#v-prefs')||editIn('#det');renderAll()}
 function jumpLatest(){let b=null;for(const s of Object.values(all()))if(s&&s.cycle===S.set.cycle&&validS(s)&&anyDone(s)&&(!b||(s.ts||0)>(b.ts||0)))b=s;if(b){S.w=+b.week;S.d=b.day}}
 const blurAct=keep=>{const a=document.activeElement;if(a&&a!==keep&&a!==document.body&&a.blur)a.blur()};
 
@@ -782,6 +848,7 @@ $('#exl').addEventListener('click',ev=>{
   if(b.dataset.altOpen){S.altOpen=S.altOpen===b.dataset.altOpen?null:b.dataset.altOpen;renderLog();return}
   if(b.dataset.altPick!==undefined||b.dataset.altSet||b.dataset.altClear){const key=b.dataset.altSet||b.dataset.altClear||b.dataset.k;const inp=document.getElementById('alt-in-'+key);setAlt(key,b.dataset.altClear?'':(b.dataset.altPick!==undefined?b.dataset.altPick:(inp?inp.value:'')));S.altOpen=null;renderAll();return}
   if(b.dataset.rest){const e=model(S.w,S.d).ex.find(x=>x.key===b.dataset.rest);if(e)startRest(e.k,e.name);return}
+  if(b.dataset.feel){const {m,doc}=editable();const ex=doc.ex[b.dataset.feel];if(!ex)return;const v=+b.dataset.v;if(+ex.feel===v)delete ex.feel;else ex.feel=v;queue(m.id,true);renderAll();return}
   if(b.classList.contains('ck')){const {m,doc}=editable();const ex=doc.ex[b.dataset.k],st=ex&&ex.sets[+b.dataset.i];if(!st)return;st.d=!st.d;queue(m.id,true);if(st.d&&S.set.rest.auto)startRest(ex.k,ex.n||nm(ex.k))}
   else if(b.dataset.add){const {m,doc}=editable();const ss=doc.ex[b.dataset.add].sets,l=ss[ss.length-1]||{w:null,r:null};ss.push({w:l.w,r:l.r,d:false});queue(m.id,true)}
   else if(b.dataset.rm){const {m,doc}=editable();const ss=doc.ex[b.dataset.rm].sets;if(ss.length<=1)return;ss.pop();queue(m.id,true)}
@@ -796,7 +863,7 @@ $('#rib').addEventListener('click',ev=>{const b=ev.target.closest('button[data-w
 $('#sdate').addEventListener('change',e=>{const {m,doc}=editable();doc.date=parseD(e.target.value)?e.target.value:todayStr();queue(m.id,true);blurAct();renderAll()});
 $('#sbw').addEventListener('input',e=>setWeight($('#sdate').value||todayStr(),e.target.value));
 $('#snote').addEventListener('input',e=>{const {m,doc}=editable();doc.note=e.target.value.slice(0,2000);queue(m.id)});
-$('#setf').addEventListener('submit',ev=>{ev.preventDefault();const s=norm(S.set);for(const k of KS){const t=num($('#tm-'+k).value),g=num($('#goal-'+k).value);if(t>0)s.tm[k]=t;if(g>0)s.goal[k]=g}s.start=parseD($('#st-start').value)?$('#st-start').value:s.start;s.pull=$('#st-pull').value==='lat'?'lat':'pull';for(const g of ['big3','back','legs','arms']){const v=parseInt($('#rs-'+g).value,10);if(v>0)s.rest[g]=v}s.rest.auto=$('#rs-auto').value==='1';s.rest.sound=$('#rs-snd').value==='1';s.rest.ios=$('#rs-ios').value==='1';S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#setmsg').textContent=S.db&&!S.ro?'保存しました。すべての端末に反映されます。':'この端末では保存できません。';blurAct();renderAll()});
+$('#setf').addEventListener('submit',ev=>{ev.preventDefault();const s=norm(S.set);for(const k of KS){const t=num($('#tm-'+k).value),g=num($('#goal-'+k).value);if(t>0)s.tm[k]=t;if(g>0)s.goal[k]=g}s.start=parseD($('#st-start').value)?$('#st-start').value:s.start;s.pull=$('#st-pull').value==='lat'?'lat':'pull';s.auto=$('#st-auto').value!=='0';for(const g of ['big3','back','legs','arms']){const v=parseInt($('#rs-'+g).value,10);if(v>0)s.rest[g]=v}s.rest.auto=$('#rs-auto').value==='1';s.rest.sound=$('#rs-snd').value==='1';s.rest.ios=$('#rs-ios').value==='1';S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#setmsg').textContent=S.db&&!S.ro?'保存しました。すべての端末に反映されます。':'この端末では保存できません。';blurAct();renderAll()});
 function nextTM(){const s=all()[sid(S.set.cycle,12,'C')],o={};for(const k of KS){let best=0;if(s&&s.ex)for(const e of Object.values(s.ex))if(e.k===k&&!e.alt)for(const t of e.sets||[])if(t.d&&+t.r>=1&&+t.w>best)best=+t.w;o[k]=best||Math.floor(est(k)/2.5)*2.5}return o}
 $('#nextc').addEventListener('click',()=>{
   const t=nextTM();
@@ -941,7 +1008,7 @@ function setAlt(key,name){
   if(!name||name===base){
     delete ex.alt;ex.n=base;
     if(noneDone){const pe=plan(S.w,S.d).list[+String(key).split('_')[0]];
-      if(pe&&isMain(pe.k)&&!pe.test){const tw=rnd(S.set.tm[pe.k]*pe.pct/100);ex.sets.forEach(t=>{t.w=tw;t.r=pe.r})}
+      if(pe&&isMain(pe.k)&&!pe.test){const tw=tgt(S.w,S.d,pe.k,pe.pct,+pe.r).w;ex.sets.forEach(t=>{t.w=tw;t.r=pe.r})}
       else{const last=lastAcc(base,m.id);ex.sets.forEach(t=>{t.w=last?last.w:null})}}
   }else{
     ex.alt=name;ex.n=name;

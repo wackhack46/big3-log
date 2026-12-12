@@ -35,6 +35,7 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - localStorage の `big3:timer`（休憩タイマーの残り時間）
 - セッションの `closed`（手動で終了した日。`closedAt` は終了した時刻）。カレンダーや次の Day の判定では「完了」と同じ扱い
 - 種目の `ex[キー].alt`（その日だけの代わりの種目名）。`alt` がある記録は BIG3 の推定1RM・使用重量・週のセット数に含めない
+- 種目の `ex[キー].feel`（BIG3の最後のセットのきつさ。1=余裕・2=ちょうど・3=限界）と、設定の `auto`（記録からの自動調整。false でオフ）。翌週の目標重量は保存せず、毎回記録から計算する（`adj()` / `tgt()`）
 - `sw.js` の動き。**ファイルを追加・改名したら `sw.js` の `CORE` を直し、`V` の番号を1つ上げる**（例 `big3-v1` → `big3-v2`）
 
 ### JavaScript が参照している ID（名前を変えない・消さない）
@@ -43,15 +44,15 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 `calm` `calp` `calt` `caln` `cgrid` `msum` `det` `cdt` `cal-bw` `cdl`
 `cform` `c-date` `c-bw` `c-sq-w` `c-sq-r` `c-sq-e` `c-bp-w` `c-bp-r` `c-bp-e` `c-dl-w` `c-dl-r` `c-dl-e` `c-tot` `c-totl` `c-ratio` `c-note` `c-msg` `c-apply` `c-applyw` `c-applyd` `c-hist`
 `range` `gstats` `g-bw` `g-tot` `g-1rm` `g-top` `heat` `pbase` `vt` `phases`
-`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-cycle` `setmsg` `nextc` `nextmsg`
+`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-auto` `st-cycle` `setmsg` `nextc` `nextmsg`
 `sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
 `rs-big3` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd` `rs-ios` `ios-n1` `ios-n2`（休憩タイマーの設定。`rs-ios` はiPhoneの時計アプリのタイマーをショートカット経由で開始する設定）
 `rt` `rt-lab` `rt-t` `rt-p` `rt-plus` `rt-end`（休憩タイマーのバー。`body.rt-on` のときに表示）
-`sesend` `ses-close`（セッションを終える・再開する）、`alt-in-{種目キー}`（代わりの種目名の入力欄。クラス `alt-in`）
+`sesend` `ses-close`（セッションを終える・再開する）、`adjbox`（プログラムタブの自動調整の一覧）、`alt-in-{種目キー}`（代わりの種目名の入力欄。クラス `alt-in`）
 画面のセクション：`v-log` `v-progress` `v-cal` `v-now` `v-graphs` `v-plan` `v-prefs`
 
 ### data 属性とセレクタ（そのまま残す）
-- `data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-alt-open` `data-alt-pick` `data-alt-set` `data-alt-clear`（代わりの種目）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
+- `data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-alt-open` `data-alt-pick` `data-alt-set` `data-alt-clear`（代わりの種目）、`data-feel` + `data-v`（きつさ）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
 - クラス `ck`（セット完了ボタン）、`fig`（グラフの箱。ResizeObserver が監視）、`nav.tabs a`（タブ）、`#range button`
 - `aria-pressed` / `aria-current` は状態を表すので残す（見た目はこれをセレクタに使ってよい）
 - `body[data-view]` と URL ハッシュ：`#log` `#cal` `#now` `#graphs` `#plan` `#prefs`
