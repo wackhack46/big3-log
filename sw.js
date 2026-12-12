@@ -3,8 +3,8 @@
 // Firebase・フォント・QRコードのライブラリは「端末のコピー優先」。
 // Firestore への通信には手を出さない（オフライン時の保存は Firestore 自身が端末内に持つ）。
 // ファイルを追加・改名したら CORE を直し、V の番号を1つ上げる。
-const V = 'big3-v1';
-const CORE = ['./', 'index.html', 'config.js', 'scoreboard.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const V = 'big3-v2';
+const CORE = ['./', 'index.html', 'config.js', 'scoreboard.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const EXT = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
