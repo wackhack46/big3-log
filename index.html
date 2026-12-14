@@ -94,24 +94,16 @@
 </div>
 </section>
 
-<section id="v-now" class="view" aria-label="現在地の記録">
+<section id="v-now" class="view" aria-label="現在地">
 <div class="nowg">
   <div>
-    <h2 class="vh">現在地を記録</h2>
-    <p class="small mute" style="margin:0 0 14px">今出せる重量と回数（10回以下）を入れると推定1RMを計算して記録します。体重だけでも記録できます。同じ日付で記録し直すと上書き。</p>
-    <form id="cform" autocomplete="off">
-      <div class="two"><label class="fl" for="c-date">日付<input type="date" id="c-date"></label><label class="fl" for="c-bw">朝の体重 kg<input id="c-bw" inputmode="decimal" placeholder="例 70.5"></label></div>
-      <div class="lrow" style="--c:var(--sq)"><label for="c-sq-w" class="lab"><span class="tag">SQ</span>スクワット</label><input id="c-sq-w" inputmode="decimal" placeholder="kg" aria-label="スクワットの重量"><span class="small mute">kg ×</span><input id="c-sq-r" inputmode="numeric" placeholder="回" aria-label="スクワットの回数"><span class="e" id="c-sq-e">—</span></div>
-      <div class="lrow" style="--c:var(--bp)"><label for="c-bp-w" class="lab"><span class="tag">BP</span>ベンチプレス</label><input id="c-bp-w" inputmode="decimal" placeholder="kg" aria-label="ベンチプレスの重量"><span class="small mute">kg ×</span><input id="c-bp-r" inputmode="numeric" placeholder="回" aria-label="ベンチプレスの回数"><span class="e" id="c-bp-e">—</span></div>
-      <div class="lrow" style="--c:var(--dl)"><label for="c-dl-w" class="lab"><span class="tag">DL</span>デッドリフト</label><input id="c-dl-w" inputmode="decimal" placeholder="kg" aria-label="デッドリフトの重量"><span class="small mute">kg ×</span><input id="c-dl-r" inputmode="numeric" placeholder="回" aria-label="デッドリフトの回数"><span class="e" id="c-dl-e">—</span></div>
-      <div class="ctot"><span class="small mute" id="c-totl">推定トータル</span><span class="big" id="c-tot">—</span><span>kg</span><span class="small mute" id="c-ratio"></span></div>
-      <label class="fl" for="c-note">メモ<textarea id="c-note" rows="2" placeholder="例：ベンチは調子が良かった"></textarea></label>
-      <div class="acts"><button type="submit" class="pri">記録する</button><span id="c-msg" class="small mute"></span></div>
-      <div id="c-applyw" hidden><button type="button" id="c-apply">この推定1RMをプログラムの基準にする</button><p class="small mute" id="c-applyd" style="margin:6px 0 0"></p></div>
-    </form>
-    <p class="small mute">推定1RM＝重量×(1＋回数÷30)。週1回やテスト後の記録がおすすめ。</p>
+    <h2 class="vh">現在地</h2>
+    <p class="small mute" style="margin:0 0 12px">その週の記録から自動で計算します。入力はいりません。</p>
+    <div class="seg nweek" id="n-week" role="group" aria-label="週を選ぶ"></div>
+    <div class="pcard ncard" id="n-card"></div>
+    <details class="small nhow"><summary>計算のしかた</summary><p>種目ごとに、その週までの記録で一番強いセットから推定1RMを出します。推定1RM＝重量×(1＋(回数＋余力)÷30)。余力は「最後のセットのきつさ」から（余裕＝3回・ちょうど＝1.5回・限界＝0回）。きつさが未入力なら、期の目安（ボリューム期2.5回・ストレングス期1.5回・ピーク期1回）を使います。</p><p>軽い重量の練習だけでは推定が低めに出るので、プログラムの基準の1RM（記録で自動調整された値）の方が高ければ、そちらを現在地にします。代わりの種目と、やらなかった種目は含めません。</p></details>
   </div>
-  <div class="hist"><h2 class="vh">これまでの現在地</h2><div class="scroll"><table id="c-hist"></table></div></div>
+  <div class="hist"><h2 class="vh">週ごとの現在地</h2><div class="scroll"><table id="c-hist"></table></div><div id="n-manual"></div></div>
 </div>
 </section>
 
@@ -361,7 +353,31 @@ const tgt=(w,d,k,pct,R)=>tgtOf(adj()[w],w,d,k,pct,R);
 const effTM=k=>S.set.tm[k]+adj()[12].off[k];
 function cycleBest(k){/* substitutes (e.alt) never count */let b=0;for(const s of Object.values(all())){if(!s||s.cycle!==S.set.cycle||!s.ex)continue;for(const e of Object.values(s.ex)){if(e.k!==k||e.alt)continue;for(const t of e.sets||[])if(t.d){const v=e1(+t.w,+t.r);if(v>b)b=v}}}return b}
 function chkBest(k){let b=0;for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<startD())continue;const l=c.lifts[k];if(l){const v=e1(+l.w,+l.r);if(v>b)b=v}}return b}
-const est=k=>Math.max(effTM(k),cycleBest(k),chkBest(k));
+const est=k=>Math.max(effTM(k),cycleBest(k),chkBest(k)); /* 控えめな推定：テスト週の試技とサイクル終了時に使う */
+/* 現在地：その週までの記録（余力を足した推定1RM）と、記録で自動調整された基準の1RMの高い方 */
+const RIRF={1:3,2:1.5,3:0},RIRP=[2.5,1.5,1];
+const e1x=(w,reps)=>!(w>0)||!(reps>0)?0:(reps<=1?w:w*(1+Math.min(reps,12)/30));
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function weekSpan(w){const st=parseD(startD());const a=new Date(st.getTime()+(w-1)*7*864e5),b=new Date(a.getTime()+6*864e5);return{a:ymd(a),b:ymd(b)}}
+function weekBest(k,w){const A=all(),c=S.set.cycle;let b=null;
+  for(const d of DAYS){const s=A[sid(c,w,d)];if(!s||!s.ex)continue;const P=plan(w,d);
+    for(const [key,e] of Object.entries(s.ex)){if(e.k!==k||e.skip||e.alt)continue;const pe=P.list[parseInt(key,10)],fe=+e.feel||0;
+      const rir=pe&&pe.k===k&&pe.test?0:fe?RIRF[fe]:(w===12?3:RIRP[P.pi]);
+      for(const t of e.sets||[]){if(!t.d||!(+t.w>0)||!(+t.r>0))continue;const v=e1x(+t.w,+t.r+rir);if(!b||v>b.v)b={v,w:+t.w,r:+t.r,feel:fe,rir,date:s.date,day:d,week:w}}}}
+  return b}
+function weekHas(w){const A=all(),c=S.set.cycle;return DAYS.some(d=>anyDone(A[sid(c,w,d)]))}
+function nowWeeks(){let m=0;for(let w=1;w<=12;w++)if(weekHas(w))m=w;return Math.max(m,Math.min(curWeek(),m+1)||1)}
+function nowAt(k,w){const base=S.set.tm[k]+adj()[Math.min(12,w+1)].off[k];let r={v:base,src:'base',best:weekBest(k,w)};
+  for(let v=1;v<=w;v++){const b=v===w?r.best:weekBest(k,v);if(b&&b.v>r.v)r={...r,v:b.v,src:'rec',from:b}}
+  const end=weekSpan(w).b;for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<startD()||c.date>end)continue;const l=c.lifts[k],v=l?e1(+l.w,+l.r):0;if(v>r.v)r={...r,v,src:'chk',chk:{date:c.date,w:+l.w,r:+l.r}}}
+  r.base=base;return r}
+const nowTot=w=>KS.reduce((a,k)=>a+nowAt(k,w).v,0);
+const nowEst=k=>nowAt(k,nowWeeks()).v;
+const r05=v=>Math.round(v*2)/2;
+function bwUpTo(date){const l=wtList().filter(x=>x.date<=date);return l.length?l[l.length-1]:null}
+function nowSeries(){const o={tot:[],sq:[],bp:[],dl:[]},st=parseD(startD()).getTime();o.tot.push({t:st,v:KS.reduce((a,k)=>a+S.set.tm[k],0)});for(const k of KS)o[k].push({t:st,v:S.set.tm[k]});
+  const A=all(),c=S.set.cycle;for(let w=1;w<=12;w++){if(!weekHas(w))continue;let last='';for(const d of DAYS){const s=A[sid(c,w,d)];if(anyDone(s)&&parseD(s.date)&&s.date>last)last=s.date}const t=parseD(last).getTime();let tot=0;for(const k of KS){const v=r05(nowAt(k,w).v);tot+=v;o[k].push({t,v})}o.tot.push({t,v:tot})}
+  for(const k of ['tot',...KS])o[k].sort((a,b)=>a.t-b.t);return o}
 function lastAcc(name,excl){let best=null;const nk=nmKey(name);for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(nmKey(e.n)!==nk)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r}}}}return best}
 function startD(){if(parseD(S.set.start))return S.set.start;let m='';for(const s of Object.values(all()))if(s&&s.cycle===S.set.cycle&&validS(s)&&parseD(s.date)&&(!m||s.date<m))m=s.date;return m||todayStr()}
 function curWeek(){const st=parseD(startD()),t=parseD(todayStr());if(!st)return 1;const diff=Math.round((t-st)/864e5);return Math.min(12,Math.max(1,Math.floor(diff/7)+1))}
@@ -513,14 +529,14 @@ function fatigueHTML(){
   return `${r('疲労感',fa,5,' / 5','var(--sq)')}${r('筋肉痛の合計',so,18,' / 18','var(--dl)')}${sl!=null?r('睡眠',sl,9,' 時間','var(--bp)'):''}<p class="small mute" style="margin:2px 0 8px">直近${last.length}回の平均</p><div class="adv" style="--lc:${LV[lv][1]}"><span class="lv">${LV[lv][0]}</span> ${esc(msg)}</div>`;
 }
 function renderProgress(){
-  const cur={};KS.forEach(k=>cur[k]=est(k));
+  const cur={};KS.forEach(k=>cur[k]=nowEst(k));
   const tot=KS.reduce((a,k)=>a+cur[k],0),g=gsum();
   $('#tot').textContent=fmt(Math.round(tot*2)/2);$('#goal').textContent=fmt(g);
   $('#rest').textContent=tot>=g?'目標達成':`あと ${fmt(Math.round((g-tot)*2)/2)}kg`;
   $('#stk').innerHTML=KS.map(k=>`<i style="width:${Math.min(100,cur[k]/g*100).toFixed(2)}%;background:var(--${k})" title="${LIFT[k]} ${fmt(cur[k])}kg"></i>`).join('');
   $('#lifts').innerHTML=KS.map(k=>`<div class="row" style="--c:var(--${k})"><span>${LIFT[k]}</span><span class="bar"><i style="width:${Math.min(100,cur[k]/S.set.goal[k]*100).toFixed(1)}%"></i></span><span class="v"><b>${fmt(Math.round(cur[k]*2)/2)}</b> / ${fmt(S.set.goal[k])}kg</span></div>`).join('');
   const wl=wtList(),lb=wl[wl.length-1];
-  $('#bwline').textContent=(lb?`朝の体重 ${fmt(lb.kg)}kg（${fmtD(lb.date)}）・体重比 ${(tot/lb.kg).toFixed(2)}倍。`:'朝の体重は記録タブ・カレンダーで入力できます。')+'トータルは1RM設定と、このサイクルの記録・現在地からの推定1RMの高い方。';
+  $('#bwline').textContent=(lb?`朝の体重 ${fmt(lb.kg)}kg（${fmtD(lb.date)}）・体重比 ${(tot/lb.kg).toFixed(2)}倍。`:'朝の体重は記録タブ・カレンダーで入力できます。')+'トータルは「現在地」と同じ（記録からの推定と基準の1RMの高い方）。';
   $('#fatigue').innerHTML=fatigueHTML();
   const w=S.w,c=S.set.cycle,A=all(),pl={sq:0,bp:0,dl:0},dn={sq:0,bp:0,dl:0};
   for(const d of DAYS){plan(w,d).list.forEach(e=>{if(isMain(e.k))pl[e.k]+=e.s});const s=A[sid(c,w,d)];if(s&&s.ex)for(const e of Object.values(s.ex))if(isMain(e.k)&&!e.alt)dn[e.k]+=(e.sets||[]).filter(t=>t.d).length}
@@ -556,10 +572,10 @@ function lineChart(svg,ser,o){
 }
 function series(){const o={sq:{},bp:{},dl:{}};for(const s of Object.values(all())){const d=parseD(s&&s.date);if(!d||!s.ex)continue;const t=d.getTime();for(const e of Object.values(s.ex)){if(!isMain(e.k)||e.alt)continue;for(const q of e.sets||[])if(q.d&&+q.w>0)o[e.k][t]=Math.max(o[e.k][t]||0,+q.w)}}const r={};for(const k of KS)r[k]=Object.entries(o[k]).map(([t,v])=>({t:+t,v})).sort((a,b)=>a.t-b.t);return r}
 function drawCharts(){
-  const cl=chkList(),T=c=>parseD(c.date).getTime();
+  const ns=nowSeries();
   lineChart($('#g-bw'),[{c:'var(--ink)',label:'',pts:wtList()}],{empty:'朝の体重を記録すると表示されます',minSpan:4});
-  lineChart($('#g-tot'),[{c:'var(--ink)',label:'',pts:totalPts(cl)}],{goals:[{v:gsum(),c:'var(--mute)',label:fmt(gsum())}],empty:'3種目の現在地を記録すると表示されます'});
-  lineChart($('#g-1rm'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:cl.map(c=>{const l=c.lifts&&c.lifts[k],v=l?e1(+l.w,+l.r):0;return v?{t:T(c),v:Math.round(v*10)/10}:null}).filter(Boolean)})),{goals:KS.map(k=>({v:S.set.goal[k],c:`var(--${k})`,label:`${TAG[k]} ${fmt(S.set.goal[k])}`})),empty:'「現在地」タブで記録すると表示されます'});
+  lineChart($('#g-tot'),[{c:'var(--ink)',label:'',pts:ns.tot}],{goals:[{v:gsum(),c:'var(--mute)',label:fmt(gsum())}],empty:'記録すると週ごとに表示されます'});
+  lineChart($('#g-1rm'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:ns[k]})),{goals:KS.map(k=>({v:S.set.goal[k],c:`var(--${k})`,label:`${TAG[k]} ${fmt(S.set.goal[k])}`})),empty:'記録すると週ごとに表示されます'});
   const sr=series();lineChart($('#g-top'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:sr[k]})),{empty:'記録タブでセットを✓すると表示されます'});
 }
 function renderHeat(){
@@ -571,28 +587,35 @@ function renderHeat(){
 }
 function renderGraphs(){
   document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.range)));
-  const wl=wtList(),wr=wl.filter(p=>inRange(p.t)),lb=wl[wl.length-1],tp=totalPts(chkList()).filter(p=>inRange(p.t)),tot=KS.reduce((a,k)=>a+est(k),0);
+  const wl=wtList(),wr=wl.filter(p=>inRange(p.t)),lb=wl[wl.length-1],tp=nowSeries().tot.filter(p=>inRange(p.t)),tot=KS.reduce((a,k)=>a+nowEst(k),0);
   const sg=v=>(v>0?'+':v<0?'−':'±')+fmt(Math.abs(Math.round(v*10)/10));
-  const st=[['朝の体重',lb?fmt(lb.kg)+'<small> kg</small>':'—',lb?fmtD(lb.date):'未記録'],['体重の変化',wr.length>1?sg(wr[wr.length-1].kg-wr[0].kg)+'<small> kg</small>':'—',wr.length>1?`${fmtD(wr[0].date)}から`:'2日分以上で表示'],['トータルの伸び',tp.length>1?sg(tp[tp.length-1].v-tp[0].v)+'<small> kg</small>':'—',tp.length>1?'現在地の記録から':'現在地2回以上で表示'],['体重比',lb?(tot/lb.kg).toFixed(2)+'<small> 倍</small>':'—','推定トータル÷体重']];
+  const st=[['朝の体重',lb?fmt(lb.kg)+'<small> kg</small>':'—',lb?fmtD(lb.date):'未記録'],['体重の変化',wr.length>1?sg(wr[wr.length-1].kg-wr[0].kg)+'<small> kg</small>':'—',wr.length>1?`${fmtD(wr[0].date)}から`:'2日分以上で表示'],['トータルの伸び',tp.length>1?sg(tp[tp.length-1].v-tp[0].v)+'<small> kg</small>':'—',tp.length>1?'週ごとの現在地から':'1週分の記録で表示'],['体重比',lb?(tot/lb.kg).toFixed(2)+'<small> 倍</small>':'—','推定トータル÷体重']];
   $('#gstats').innerHTML=st.map(([a,b,c])=>`<div class="stat"><span>${a}</span><b>${b}</b><span>${esc(c)}</span></div>`).join('');
   renderHeat();drawCharts();
 }
 
-function calcForm(){
-  const lifts={},bw=num($('#c-bw').value);let sum=0,n=0;
-  for(const k of KS){const w=num($('#c-'+k+'-w').value),r=num($('#c-'+k+'-r').value),el=$('#c-'+k+'-e');
-    if(w>0&&r>=1&&r<=10&&Number.isInteger(r)){const v=e1(w,r);lifts[k]={w,r};sum+=v;n++;el.textContent=fmt(Math.round(v*2)/2)}
-    else el.textContent=w>0&&r>10?'10回以下':'—'}
-  $('#c-tot').textContent=n?fmt(Math.round(sum*2)/2):'—';
-  $('#c-totl').textContent=n&&n<3?`推定（${n}種目）`:'推定トータル';
-  $('#c-ratio').textContent=n===3&&bw>0?`体重比 ${(sum/bw).toFixed(2)}倍`:'';
-  return{date:$('#c-date').value,bw,lifts,note:$('#c-note').value.trim().slice(0,500)};
-}
-function showApply(f){const has=f&&Object.keys(f.lifts).length;$('#c-applyw').hidden=!has;if(has)$('#c-applyd').textContent='プログラムの基準：'+KS.map(k=>`${TAG[k]} ${fmt(S.set.tm[k])}→${f.lifts[k]?fmt(Math.max(20,Math.floor(e1(f.lifts[k].w,f.lifts[k].r)/2.5)*2.5)):fmt(S.set.tm[k])}`).join(' / ')+'kg（推定1RMを2.5kg単位で切り捨て）'}
-function loadCheckin(date){const c=S.chk[date];$('#c-date').value=date;const b=bwOn(date);$('#c-bw').value=b==null?'':b;for(const k of KS){const l=c&&c.lifts&&c.lifts[k];$('#c-'+k+'-w').value=l?l.w:'';$('#c-'+k+'-r').value=l?l.r:''}$('#c-note').value=(c&&c.note)||'';S.cdirty=false;showApply(calcForm())}
 function renderNow(){
+  const W=nowWeeks();if(!S.nowPick||!S.nowW||S.nowW>W)S.nowW=W;const w=S.nowW,sp=weekSpan(w),P=plan(w,'A');
+  $('#n-week').innerHTML=Array.from({length:W},(_,i)=>i+1).map(i=>`<button type="button" data-nw="${i}" aria-pressed="${i===w}">W${i}</button>`).join('');
+  const cur={},prev={};for(const k of KS){cur[k]=nowAt(k,w);if(w>1)prev[k]=nowAt(k,w-1)}
+  const tot=r05(KS.reduce((a,k)=>a+cur[k].v,0)),ptot=w>1?r05(KS.reduce((a,k)=>a+prev[k].v,0)):r05(KS.reduce((a,k)=>a+S.set.tm[k],0)),g=gsum(),bw=bwUpTo(sp.b);
+  const sg=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(r05(v)));
+  const fl=b=>b.feel?`きつさ「${FEEL[b.feel-1]}」`:`余力${fmt(b.rir)}回と仮定`;
+  const line=(k)=>{const c=cur[k],b=c.best;const wk=b?`今週のベスト ${fmt(b.w)}kg×${b.r}（${fl(b)}）→ 推定${fmt(r05(b.v))}kg`:'今週はこの種目の記録なし';
+    const why=c.src==='base'?`基準の1RM ${fmt(c.base)}kg の方が高いので、こちらを現在地に`:c.src==='rec'?(c.from.week===w?'今週の記録から':`W${c.from.week}の記録（${fmt(c.from.w)}kg×${c.from.r}）から`):`手入力の記録（${fmtD(c.chk.date)}）から`;
+    return `<p class="nsrc">${esc(wk)}<br>${esc(why)}</p>`};
+  $('#n-card').innerHTML=`<p class="small mute" style="margin:0 0 4px">W${w}・${esc(P.ph.n)}（${esc(fmtD(sp.a))}〜${esc(fmtD(sp.b))}）</p>
+<div class="tot"><span class="big">${fmt(tot)}</span><span>kg / <b>${fmt(g)}</b>kg</span><span class="mute nrest">${tot>=g?'目標達成':`あと ${fmt(r05(g-tot))}kg`}</span></div>
+<p class="small" style="margin:6px 0 0">${w>1?'前の週から':'開始時から'} <b class="ndelta">${sg(tot-ptot)}kg</b>${bw?` ・ 体重比 ${(tot/bw.kg).toFixed(2)}倍（朝の体重 ${fmt(bw.kg)}kg・${esc(fmtD(bw.date))}）`:''}</p>
+<div class="stk">${KS.map(k=>`<i style="width:${Math.min(100,cur[k].v/g*100).toFixed(2)}%;background:var(--${k})"></i>`).join('')}</div>
+<div id="n-lifts">${KS.map(k=>`<div class="row" style="--c:var(--${k})"><span>${LIFT[k]}</span><span class="bar"><i style="width:${Math.min(100,cur[k].v/S.set.goal[k]*100).toFixed(1)}%"></i></span><span class="v"><b>${fmt(r05(cur[k].v))}</b> / ${fmt(S.set.goal[k])}kg${w>1?`<br><small>${sg(cur[k].v-prev[k].v)}</small>`:''}</span></div>${line(k)}`).join('')}</div>`;
+  const rows=[];let pt=null;const ws=Array.from({length:W},(_,i)=>i+1);
+  const base={tot:r05(KS.reduce((a,k)=>a+S.set.tm[k],0))};
+  const cells=ws.map(i=>{const sp2=weekSpan(i),b2=bwUpTo(sp2.b),vs=KS.map(k=>nowAt(k,i)),t=r05(vs.reduce((a,x)=>a+x.v,0));return{i,sp2,b2,vs,t}});
+  let prevT=base.tot;for(const c of cells){c.d=c.t-prevT;prevT=c.t}
+  $('#c-hist').innerHTML=`<thead><tr><th>週</th><th>体重</th><th>SQ</th><th>BP</th><th>DL</th><th>合計</th><th>前週比</th></tr></thead><tbody>${cells.slice().reverse().map(c=>`<tr${c.i===w?' class="sel"':''}><td><b>W${c.i}</b><br><small>${esc(fmtD(c.sp2.a))}〜</small></td><td>${c.b2?esc(fmt(c.b2.kg)):'—'}</td>${c.vs.map(x=>`<td><b>${fmt(r05(x.v))}</b><br><small>${x.src==='base'?'基準':x.src==='chk'?'手入力':`${fmt(x.from.w)}×${x.from.r}`}</small></td>`).join('')}<td><b>${fmt(c.t)}</b></td><td>${(c.d>0?'＋':c.d<0?'−':'±')+fmt(Math.abs(r05(c.d)))}</td></tr>`).join('')}<tr><td><b>開始時</b><br><small>${esc(fmtD(startD()))}</small></td><td>—</td>${KS.map(k=>`<td><b>${fmt(S.set.tm[k])}</b><br><small>基準</small></td>`).join('')}<td><b>${fmt(base.tot)}</b></td><td></td></tr></tbody>`;
   const cl=chkList().reverse();
-  $('#c-hist').innerHTML=`<thead><tr><th>日付</th><th>体重</th><th>SQ</th><th>BP</th><th>DL</th><th>合計</th></tr></thead><tbody>${cl.length?cl.map(c=>{let sum=0,n=0;const cells=KS.map(k=>{const l=c.lifts&&c.lifts[k],v=l?e1(+l.w,+l.r):0;if(v){sum+=v;n++}return `<td>${v?`<b>${fmt(Math.round(v*2)/2)}</b><br><small>${esc(fmt(l.w))}×${esc(l.r)}</small>`:'—'}</td>`}).join(''),b=bwOn(c.date);return `<tr><td><b>${esc(fmtD(c.date))}</b><br><button type="button" data-del="${esc(c.date)}">${S.delArm===c.date?'本当に削除':'削除'}</button></td><td>${b?esc(fmt(b)):'—'}</td>${cells}<td>${n===3?`<b>${fmt(Math.round(sum*2)/2)}</b>`:'—'}</td></tr>`}).join(''):'<tr><td colspan="6" class="mute">まだ記録がありません</td></tr>'}</tbody>`;
+  $('#n-manual').innerHTML=cl.length?`<details class="small"${S.delArm?' open':''}><summary>以前に手入力した記録（${cl.length}件）</summary><table><tbody>${cl.map(c=>`<tr><td><b>${esc(fmtD(c.date))}</b></td><td>${KS.map(k=>{const l=c.lifts&&c.lifts[k];return l?`${TAG[k]} ${esc(fmt(l.w))}×${esc(l.r)}`:''}).filter(Boolean).join(' / ')||'体重のみ'}</td><td><button type="button" data-del="${esc(c.date)}">${S.delArm===c.date?'本当に削除':'削除'}</button></td></tr>`).join('')}</tbody></table></details>`:'';
 }
 
 function renderCalGrid(){
@@ -649,7 +672,7 @@ function aiText(){
   if(AKS.some(k=>st.accw[k]>0))L.push('補助種目の基準重量：'+AKS.filter(k=>st.accw[k]>0).map(k=>`${nm(k)} ${fmt(st.accw[k])}kg`).join(' / '));
   L.push(`休憩：SQ・DL ${mmss(st.rest.big3)} / ベンチ ${mmss(st.rest.bench)} / 背中 ${mmss(st.rest.back)} / 脚 ${mmss(st.rest.legs)} / 腕・肩 ${mmss(st.rest.arms)}`);
   const ws=wtList().filter(x=>parseD(x.date)>=lim);if(ws.length)L.push('朝の体重：'+ws.map(x=>`${fmtD(x.date)} ${fmt(x.kg)}`).join(' / ')+'kg');
-  const cl=chkList().slice(-2);for(const c of cl){const l=KS.filter(k=>c.lifts&&c.lifts[k]).map(k=>`${TAG[k]} ${fmt(c.lifts[k].w)}×${c.lifts[k].r}`).join('・');if(l||c.note)L.push(`現在地 ${fmtD(c.date)}：${l}${c.note?` メモ「${c.note}」`:''}`)}
+  {const W=nowWeeks();for(const w of [W-1,W].filter(x=>x>=1)){const vs=KS.map(k=>nowAt(k,w));L.push(`現在地 W${w}（記録から自動）：${KS.map((k,i)=>`${TAG[k]} ${fmt(r05(vs[i].v))}${vs[i].src==='rec'?`（${fmt(vs[i].from.w)}×${vs[i].from.r}から）`:vs[i].src==='base'?'（基準）':''}`).join(' / ')} = ${fmt(r05(vs.reduce((a,x)=>a+x.v,0)))}kg`)}}
   const ss=Object.entries(A).filter(([,s])=>s&&validS(s)&&(parseD(s.date)>=lim||(anyDone(s)&&!complete(s)))).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||'')||((b[1].ts||0)-(a[1].ts||0)));
   L.push('','── セッション（新しい順）──');
   if(!ss.length)L.push('（直近3週間の記録なし）');
@@ -715,19 +738,8 @@ $('#nextc').addEventListener('click',()=>{
   S.arm=false;const s=norm(S.set);s.hist=[...s.hist,{cycle:s.cycle,end:todayStr(),tm:{...s.tm}}].slice(-30);s.tm=t;s.cycle+=1;s.start=todayStr();S.set=s;S.w=1;S.d='A';
   pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#nextc').textContent='テスト結果を反映して次のサイクルへ';$('#nextmsg').textContent=`第${s.cycle}サイクルを開始しました。`;renderAll();
 });
-$('#cform').addEventListener('input',()=>{S.cdirty=true;showApply(calcForm())});
-$('#c-date').addEventListener('change',e=>{if(S.chk[e.target.value]||bwOn(e.target.value)!=null)loadCheckin(e.target.value)});
-$('#cform').addEventListener('submit',ev=>{
-  ev.preventDefault();const f=calcForm(),msg=t=>{$('#c-msg').textContent=t};
-  if(!parseD(f.date)){msg('日付を入れてください');return}
-  const hasL=Object.keys(f.lifts).length;
-  if(!hasL&&!(f.bw>0)){msg('体重か、重量と回数（10回以下）を入れてください');return}
-  if(hasL){const doc={date:f.date,lifts:f.lifts,note:f.note,ts:Date.now()};S.chk[f.date]=doc;pushDoc('checkins/'+f.date,JSON.parse(JSON.stringify(doc)))}
-  if(f.bw>0){clearTimeout(wtT[f.date]);delete wtT[f.date];S.wt[f.date]={date:f.date,kg:f.bw,ts:Date.now()};pushDoc('weights/'+f.date,{...S.wt[f.date]})}
-  S.cdirty=false;msg(S.db&&!S.ro?`${fmtD(f.date)}の${hasL?'現在地':'体重'}を記録しました。`:'この端末では保存できません。');showApply(f);blurAct();renderAll();
-});
-$('#c-apply').addEventListener('click',()=>{const f=calcForm();if(!Object.keys(f.lifts).length)return;const s=norm(S.set);for(const k in f.lifts)s.tm[k]=Math.max(20,Math.floor(e1(f.lifts[k].w,f.lifts[k].r)/2.5)*2.5);S.set=s;pushDoc('settings/main',JSON.parse(JSON.stringify(s)));$('#c-msg').textContent='プログラムの重量を更新しました。';showApply(f);renderAll()});
-$('#c-hist').addEventListener('click',ev=>{const b=ev.target.closest('button[data-del]');if(!b)return;const d=b.dataset.del;if(S.delArm!==d){S.delArm=d;renderNow();return}S.delArm=null;delete S.chk[d];delDoc('checkins/'+d);renderAll()});
+$('#n-week').addEventListener('click',ev=>{const b=ev.target.closest('button[data-nw]');if(!b)return;S.nowW=+b.dataset.nw;S.nowPick=S.nowW!==nowWeeks();renderNow()});
+$('#n-manual').addEventListener('click',ev=>{const b=ev.target.closest('button[data-del]');if(!b)return;const d=b.dataset.del;if(S.delArm!==d){S.delArm=d;renderNow();return}S.delArm=null;delete S.chk[d];delDoc('checkins/'+d);renderAll()});
 $('#range').addEventListener('click',ev=>{const b=ev.target.closest('button[data-r]');if(!b)return;S.range=b.dataset.r;renderGraphs()});
 const calMove=n=>{let {y,m}=S.calM;m+=n;if(m<0){m=11;y--}if(m>11){m=0;y++}S.calM={y,m};renderCalGrid()};
 $('#calp').addEventListener('click',()=>calMove(-1));
@@ -761,13 +773,11 @@ function subscribe(db){
   db.collection('checkins').onSnapshot(qs=>{
     for(const ch of qs.docChanges()){const id=ch.doc.id;if(ch.type==='removed')delete S.chk[id];else S.chk[id]=ch.doc.data()||{}}
     const firstC=!S.gotC;if(!qs.metadata.fromCache&&!S.gotC){S.gotC=true;ready()}
-    if(firstC&&!S.cdirty&&!editIn('#v-now'))loadCheckin($('#c-date').value||todayStr());
     rerender();
   },fail('現在地の記録を読み込めません'));
   db.collection('weights').onSnapshot(qs=>{
     for(const ch of qs.docChanges()){const id=ch.doc.id;if(wtT[id])continue;if(ch.type==='removed')delete S.wt[id];else S.wt[id]=ch.doc.data()||{}}
     const firstW=!S.gotW;if(!qs.metadata.fromCache&&!S.gotW){S.gotW=true;ready()}
-    if(firstW&&!S.cdirty&&!editIn('#v-now'))loadCheckin($('#c-date').value||todayStr());
     rerender();
   },fail('体重の記録を読み込めません'));
 }
@@ -836,7 +846,7 @@ $('#bk-in').addEventListener('change',async e=>{
     for(const [p,d] of Object.entries(docs)){if(!PATH_OK.test(p)||!d||typeof d!=='object'||Array.isArray(d))continue;const id=p.split('/')[1];
       if(p==='settings/main')S.set=norm(d);else if(p.startsWith('sessions/')){S.sess[id]=d;delete local[id]}else if(p.startsWith('checkins/'))S.chk[id]=d;else S.wt[id]=d;
       await write(p,JSON.parse(JSON.stringify(d)));n++}
-    msg(n?`${n}件を読み込みました。`:'読み込める記録がありませんでした。');if(n){const q=curPos();S.w=q.w;S.d=q.d;loadCheckin($('#c-date').value||todayStr())}renderAll();
+    msg(n?`${n}件を読み込みました。`:'読み込める記録がありませんでした。');if(n){const q=curPos();S.w=q.w;S.d=q.d}renderAll();
   }catch(err){msg('読み込めませんでした。BIG3ログで書き出したファイルを選んでください。')}
 });
 
@@ -906,7 +916,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.end)dra
 try{const t=JSON.parse(lsGet('big3:timer')||'null');if(t&&t.end&&Date.now()-t.end<180000){T.end=t.end;T.dur=t.dur||180;T.name=t.name||'';T.done=!!t.done;runT()}}catch(e){}
 
 S.w=curWeek();S.d='A';
-loadCheckin(todayStr());
 route();renderAll();renderSync();
 (async()=>{
   if(hasCfg){

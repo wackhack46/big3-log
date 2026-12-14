@@ -661,3 +661,20 @@ body.rt-on .main { padding-bottom: calc(var(--bottom) + 154px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 現在地（記録から自動計算）— 機能追加: Claude。見た目は自由に整えてOK */
+.nweek { flex-wrap: wrap; margin-bottom: 12px; width: fit-content; max-width: 100%; }
+.nweek button { min-width: 48px; min-height: 40px; font-weight: 700; }
+.nweek button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-radius: 7px; }
+.ncard { margin-bottom: 12px; }
+.ncard .tot .big { font-size: clamp(56px, 6vw, 80px); }
+.ncard .nrest { margin-left: auto; font-size: 14px; }
+.ndelta { font-family: var(--display); }
+#n-lifts .row { grid-template-columns: 7.8em 1fr auto; }
+#n-lifts .row > span:first-child::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 6px 2px 0; border-radius: 50%; background: var(--c); }
+#n-lifts .row .v small { font-size: 12px; }
+.nsrc { margin: -2px 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
+.nhow p { margin: 6px 0 0; }
+#c-hist tr.sel td { background: var(--field); }
+#n-manual { margin-top: 14px; }
+#n-manual td { text-align: left; }
