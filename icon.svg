@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <rect width="1024" height="1024" fill="#141516"/>
-  <path fill="#f8f5eb" d="M244 349A257 227 0 1 1 690 510
-    A268 235 0 1 1 230 673H391
-    A107 95 0 1 0 498 578H424V442H501
-    A99 88 0 1 0 402 349Z"/>
-  <path fill="#db303a" d="M245 442H371V578H245Z"/>
+  <g fill="#efba19">
+    <path d="M448 280Q452 237 512 237T576 280L568 357 538 397H486L456 357Z"/>
+    <g id="flex">
+      <path d="M514 444L462 413 446 378 393 407
+        Q330 382 293 427Q248 386 184 426
+        L216 322 260 320 282 286 254 230 186 230
+        L147 279 63 483Q58 512 90 529
+        L243 577 309 564 368 684 391 789 514 832Z"/>
+    </g>
+    <use xlink:href="#flex" transform="translate(1024 0) scale(-1 1)"/>
+  </g>
+  <g fill="#141516">
+    <path id="cut" d="M290 459Q319 507 329 566L283 533 240 539Q283 511 290 459Z
+      M344 547Q423 588 491 552L512 482 512 609 397 596Z"/>
+    <use xlink:href="#cut" transform="translate(1024 0) scale(-1 1)"/>
+  </g>
 </svg>
