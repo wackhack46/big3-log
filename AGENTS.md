@@ -63,6 +63,7 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - 入力欄には `inputmode` と 16px 以上の文字サイズを保つ（iPhone で拡大されないように）
 
 ## 守ってほしい品質
+- `select` と `input[type=date]` は `appearance: none` にして高さ44px・列の幅に収めている（iPhone の Safari では標準の見た目のままだと select が低くなり、日付欄が隣にはみ出すため）。標準の見た目に戻さない。矢印は `select` の背景で描いている
 - 幅 360px で横スクロールが出ない。主な確認幅は 390×844（iPhone）と 1280×800（PC）。
 - タップできるものは 44px 以上。
 - ダーク・ライト両方で読める（`prefers-color-scheme` と `:root[data-theme]`）。本文コントラストは WCAG AA 以上。

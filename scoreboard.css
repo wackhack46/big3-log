@@ -48,6 +48,28 @@ button, select, input, textarea, .btnl {
 }
 input, select, textarea { font-size: 16px; padding-inline: 10px; }
 input[type=date] { text-align: left; }
+/* iPhone（Safari）の標準部品をほかの入力欄とそろえる：
+   select は標準の見た目だと min-height が効かず低くなり、date は列の幅を超えて隣にはみ出すため */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mute) 50%), linear-gradient(135deg, var(--mute) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% + 1px), calc(100% - 13px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+input[type=date] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.2;
+}
+input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 textarea { resize: vertical; width: 100%; }
 button, summary, select, .btnl { cursor: pointer; }
 button, .btnl { min-width: 44px; font-size: 14px; font-weight: 700; }
