@@ -16,152 +16,44 @@
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=LINE+Seed+JP:wght@400;700;800&amp;display=swap" rel="stylesheet">
-<style>
-/* VOICE everyday — a gym logbook, fast to tap between sets, calm otherwise
-   IDEA a powerlifting meet scorecard and a loaded barbell; IPF plate colours mark the lifts
-   PICTURE the session itself: big target weights, plates drawn per lift, a 12-week phase ribbon
-   COLOUR white / near-black ground, ink; squat red, bench blue, deadlift ochre, accessories green
-   TYPE Barlow Condensed for numbers and headings + Hiragino / system Japanese for text
-   LAYOUT phone: band, ribbon, session cards stacked; laptop: session left, progress right */
-:root{color-scheme:light dark;--bg:light-dark(#f3f3ee,#101113);--ink:light-dark(#18191b,#f7f6ee);--mute:light-dark(#505452,#b6b8b4);--line:light-dark(#c9cbc4,#414443);--card:light-dark(#ffffff,#1c1e20);--sq:light-dark(#aa2633,#ff8084);--bp:light-dark(#224fa8,#89b4ff);--dl:light-dark(#795800,#f5ca51);--acc:light-dark(#19663e,#79d29b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "LINE Seed JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
-h1,h2,.num,.big{font-family:"Barlow Condensed","LINE Seed JP","Hiragino Sans",sans-serif;font-weight:700;letter-spacing:-.01em}
-button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:44px;padding:0 14px}
-button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--bp);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
-.mute{color:var(--mute)}.small{font-size:14px}small{font-size:13px;color:var(--mute)}
-.scroll{overflow-x:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="scoreboard.css">
 </head>
 <body data-view="log">
 
 <header class="top">
-<style>
-.top{background:#151618;color:#f2f2ee;border-bottom:1px solid #2c2e32}
-.top .wrap{display:grid;gap:12px;padding-block:14px 10px}
-.tl{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
-.top h1{margin:0;font-size:clamp(32px,6vw,44px);line-height:1}
-.top h1 small{font-family:"LINE Seed JP","Hiragino Sans",sans-serif;font-weight:400;font-size:14px;color:#b9bbbf;margin-left:10px;letter-spacing:0}
-.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cacd}
-.sync i{width:9px;height:9px;border-radius:50%;background:#8a8c90;flex:none}
-.sync[data-s=ok] i{background:#3ccf7a}.sync[data-s=busy] i{background:#f0c233}.sync[data-s=err] i{background:#ff5f65}
-.rib{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
-.rib .ph{grid-column:span 4;font-size:13px;color:#b9bbbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #3a3d42;padding-bottom:2px}
-.rib button{min-height:46px;padding:4px 0;border:0;border-radius:6px;color:#f2f2ee;display:grid;place-items:center;gap:3px;font-family:"Barlow Condensed",sans-serif;font-size:18px;line-height:1}
-.rib .p0{background:#26282c}.rib .p1{background:#303338}.rib .p2{background:#3c3f45}
-.rib .now{box-shadow:inset 0 -3px 0 #3ccf7a}
-.rib button[aria-current=true]{background:#f2f2ee;color:#151618}
-.pips{display:flex;gap:3px}.pips i{width:5px;height:5px;border-radius:50%;background:#5a5d63}.pips i.on{background:#3ccf7a}
-.rib button[aria-current=true] .pips i{background:#c4c6ca}.rib button[aria-current=true] .pips i.on{background:#1d8048}
-nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs a{flex:none;color:#f2f2ee;text-decoration:none;padding:0 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
-nav.tabs a[aria-current=page]{background:#f2f2ee;color:#151618;font-weight:700}
-</style>
 <div class="wrap">
-  <div class="tl">
-    <h1>BIG3 350<small id="cyc">第1サイクル</small></h1>
-    <div class="sync" id="sync" data-s="busy" role="status"><i></i><span id="synct">接続中…</span></div>
+  <div class="brand">
+    <h1>BIG3 <span>350</span></h1>
+    <span id="cyc">第1サイクル</span>
   </div>
+  <div class="sync" id="sync" data-s="busy" role="status"><i></i><span id="synct">接続中…</span></div>
   <div class="rib" id="rib" aria-label="12週間の進行"></div>
-  <nav class="tabs"><a href="#log" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/></svg><span>記録</span></a><a href="#cal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18"/></svg><span>カレンダー</span></a><a href="#now"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 17v-5h4v5m2 0V7h4v10m2 0V3h3v14"/></svg><span>現在地</span></a><a href="#graphs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg><span>グラフ</span></a><a href="#plan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16M3 10h18m-18 5h18"/></svg><span>プログラム</span></a><a href="#prefs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h7m5 0h4M4 17h2m5 0h9M11 4h5v6h-5zM6 14h5v6H6z"/></svg><span>設定</span></a></nav>
+  <nav class="tabs" aria-label="メイン">
+    <a href="#log" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h20M5 7v10m3-13v16m8-16v16m3-13v10"/></svg><span>記録</span></a>
+    <a href="#cal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg><span>カレンダー</span></a>
+    <a href="#now"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5m0 5 9-9m0 0v4m0-4h-4"/></svg><span>現在地</span></a>
+    <a href="#graphs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg><span>グラフ</span></a>
+    <a href="#plan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2Zm2 5h8m-8 4h8m-8 4h4"/></svg><span>プログラム</span></a>
+    <a href="#prefs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>設定</span></a>
+  </nav>
 </div>
 </header>
 
 <main class="wrap main">
-<style>
-.main{display:grid;gap:24px;padding-block:20px 64px}
-.view{display:none}
-body[data-view=log] #v-log,body[data-view=cal] #v-cal,body[data-view=now] #v-now,body[data-view=graphs] #v-graphs,body[data-view=graphs] #v-progress,body[data-view=plan] #v-plan,body[data-view=prefs] #v-prefs{display:block}
-body[data-view=graphs] #v-graphs{order:-1}
-@media(min-width:980px){body[data-view=log] .main,body[data-view=graphs] .main{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;column-gap:32px}body[data-view=log] #v-progress{display:block}}
-.vh{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 8px}
-.pcard{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-.pcard h2{margin:0 0 8px;font-size:26px;line-height:1.1}
-.row{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
-.bar{height:12px;background:var(--card);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
-.row .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.meta{display:flex;align-items:center;gap:8px 10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
-.lv{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-size:15px;line-height:1.4;padding:0 8px;border-radius:4px;color:var(--bg);background:var(--lc)}
-.adv{background:color-mix(in srgb,var(--lc) 12%,var(--bg));border-radius:10px;padding:10px 12px;font-size:15px}
-.adv ul{margin:6px 0 0;padding-left:1.2em}
-.fl{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.fl input,.fl select,.fl textarea{color:var(--ink);width:100%}
-.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.tag{font-family:"Barlow Condensed",sans-serif;font-size:15px;color:var(--bg);background:var(--c);border-radius:4px;padding:1px 7px}
-.fig{position:relative;height:260px}.fig.sm{height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px}
-</style>
 
 <section id="v-log" class="view" aria-label="今日の記録">
-<style>
-.shead{display:grid;gap:10px;margin-bottom:14px}
-.days{display:flex;gap:6px;flex-wrap:wrap}
-.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.days button small{color:inherit;opacity:.75}
-.days .fol{margin-left:auto;font-size:14px}
-.days .fol[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border-color:var(--acc);color:var(--ink);font-weight:400}
-.shead h2{margin:0;font-size:clamp(34px,5vw,46px);line-height:1.05}
-.shead h2 span{font-family:"LINE Seed JP","Hiragino Sans",sans-serif;font-size:17px;font-weight:700;color:var(--mute);margin-left:8px;letter-spacing:0}
-.rpe{margin:0;color:var(--mute);font-size:15px;max-width:60ch}
-#sbw{width:6.5em;text-align:right}
-.cond{border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
-.cond summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;min-height:48px;list-style:none;font-weight:700;flex-wrap:wrap}
-.cond summary::-webkit-details-marker{display:none}
-.cond summary .sum{font-weight:400;color:var(--mute);font-size:14px;margin-left:auto}
-.cbody{padding:0 14px 14px;display:grid;gap:8px}
-.crc{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;align-items:center}
-.crc .lb{font-size:14px}
-.chips{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
-.chips button{min-height:44px;padding:0 2px;font-size:14px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.ex{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.ex.flash{animation:fl 1.4s ease-out}
-.aibox{margin:14px 0 6px;display:grid;gap:6px}.aibox button{justify-self:start}.aibox textarea{font-size:16px;width:100%}
-.ex.skip{border-style:dashed;opacity:.78}.ex.skip h3{color:var(--mute)}.skipb{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-weight:700;color:var(--ink)}
-.exf .skipx{color:var(--mute)}
-@keyframes fl{from{background:color-mix(in srgb,var(--c) 24%,var(--bg))}to{background:transparent}}
-.exh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.exh h3{margin:0;font-size:18px;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sch{margin:3px 0 0;color:var(--mute);font-size:14px}
-.tgt{text-align:right;white-space:nowrap;line-height:1}
-.tgt b{font-family:"Barlow Condensed",sans-serif;font-size:44px;color:var(--c)}
-.tgt span{font-size:14px;color:var(--mute);margin-left:2px}
-.tgt small{display:block;margin-top:2px}
-.tgt.sm{font-size:15px;line-height:1.3}
-.load{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:13px;color:var(--mute);line-height:1.35}
-.bb{display:flex;align-items:center;height:46px;flex:none}
-.bb .sh{width:20px;height:6px;background:#9a9da3;border-radius:2px 0 0 2px}
-.bb .cl{width:6px;height:18px;background:#7d8086;border-radius:1px;margin-right:1px}
-.bb .pl{width:var(--t);height:var(--h);background:var(--pc);border-radius:2px;margin-right:1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5),inset 2px 0 0 rgba(255,255,255,.18)}
-.bb .tp{width:18px;height:6px;background:#9a9da3;border-radius:0 2px 2px 0}
-.sets{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.set{display:grid;grid-template-columns:30px minmax(0,1fr) auto minmax(0,.8fr) 52px;align-items:center;gap:6px;padding:4px 6px;border-radius:8px}
-.set .no{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--mute);text-align:center}
-.set input{width:100%;text-align:right;font-variant-numeric:tabular-nums;min-height:44px}
-.set .u{font-size:14px;color:var(--mute);white-space:nowrap}
-.ck{width:52px;padding:0;display:grid;place-items:center}
-.ck svg{width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.set.d{background:color-mix(in srgb,var(--c) 13%,transparent)}
-.set.d .ck{background:var(--c);border-color:var(--c)}.set.d .ck svg{stroke:var(--bg)}
-.exf{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.exf button{font-size:14px}
-.exf .cnt{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
-#snote{width:100%;margin-top:6px}
-</style>
 <div class="shead">
+  <div class="session">
+    <h2 id="stitle">W1 · Day A</h2>
+    <p class="rpe" id="srpe"></p>
+  </div>
   <div class="days" id="days"></div>
-  <h2 id="stitle">W1 · Day A</h2>
-  <p class="rpe" id="srpe"></p>
-  <div class="meta"><label for="sdate">実施日</label><input type="date" id="sdate"><label for="sbw">朝の体重</label><input id="sbw" inputmode="decimal" placeholder="kg" autocomplete="off"><span>kg</span></div>
+  <div class="session-data">
+    <label for="sdate">実施日</label>
+    <input type="date" id="sdate">
+    <label for="sbw">朝の体重</label>
+    <div class="weight"><input id="sbw" inputmode="decimal" placeholder="—" autocomplete="off"><span>kg</span></div>
+  </div>
 </div>
 <div id="condw"></div>
 <div id="exl"></div>
@@ -173,13 +65,6 @@ body[data-view=graphs] #v-graphs{order:-1}
 </section>
 
 <section id="v-progress" class="view" aria-label="進捗">
-<style>
-.tot{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
-.tot .big{font-size:clamp(60px,9vw,84px);line-height:.9}
-.stk{display:flex;height:24px;border-radius:6px;overflow:hidden;background:var(--card);margin:14px 0 8px}
-.stk i{display:block;height:100%}
-.recent{list-style:none;padding:0;margin:0}.recent li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-</style>
 <div class="pcard">
   <h2>BIG3トータル</h2>
   <div class="tot"><span class="big" id="tot">265</span><span>kg / <b id="goal">350</b>kg</span><span id="rest" class="mute"></span></div>
@@ -193,37 +78,13 @@ body[data-view=graphs] #v-graphs{order:-1}
 </section>
 
 <section id="v-cal" class="view" aria-label="カレンダー">
-<style>
-.calg{display:grid;gap:20px}
-@media(min-width:980px){.calg{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;column-gap:32px}}
-.calh{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.calh h2{margin:0 auto 0 0}
-.calh button{padding:0 12px;min-width:44px}
-.wk,.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.wk span{font-size:13px;color:var(--mute);text-align:center;padding:2px 0 4px}
-.wk span:nth-child(6){color:var(--bp)}.wk span:nth-child(7){color:var(--sq)}
-.cd{min-height:76px;padding:5px 4px;display:flex;flex-direction:column;align-items:stretch;gap:4px;border-radius:8px;text-align:left;background:var(--bg)}
-.cd.emp{border:0;background:transparent}
-.cd .dn{font-family:"Barlow Condensed",sans-serif;font-size:17px;line-height:1.1;align-self:flex-start;padding:0 3px;border-radius:4px}
-.cd.today .dn{background:var(--ink);color:var(--bg)}
-.cd[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.dchips{display:flex;gap:2px;flex-wrap:wrap}
-.dc{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-size:14px;line-height:18px;min-width:18px;text-align:center;border-radius:4px;background:var(--ink);color:var(--bg)}
-.dc.part{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.dw{margin-top:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:clip}
-.msum{margin:10px 0 2px;font-size:15px}
-.det h3{margin:0 0 10px;font-size:22px}
-#cal-bw{width:6.5em;text-align:right}
-.dses{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-.dses p{margin:4px 0 0;font-size:15px}
-</style>
 <div class="calg">
   <div>
     <div class="calh"><h2 class="vh" id="calm">カレンダー</h2><button id="calp" aria-label="前の月">‹</button><button id="calt">今日</button><button id="caln" aria-label="次の月">›</button></div>
     <div class="wk" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
     <div class="cgrid" id="cgrid"></div>
     <p class="msum" id="msum"></p>
-    <p class="small mute" style="margin:0">黒い文字＝完了、枠だけ＝途中。下の数字はその日の朝の体重（kg）。日付を押すと詳細と体重の入力。</p>
+    <p class="small mute" style="margin:0">塗りつぶし＝完了、枠だけ＝途中。下の数字はその日の朝の体重（kg）。日付を押すと詳細と体重の入力。</p>
   </div>
   <div class="pcard det" id="det">
     <h3 id="cdt"></h3>
@@ -234,23 +95,6 @@ body[data-view=graphs] #v-graphs{order:-1}
 </section>
 
 <section id="v-now" class="view" aria-label="現在地の記録">
-<style>
-.nowg{display:grid;gap:24px}
-@media(min-width:980px){.nowg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:32px}}
-#cform{display:grid;gap:12px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr) 5.2em;gap:6px 8px;align-items:center}
-.lrow .lab{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
-.lrow input{width:100%;text-align:right;min-height:44px}
-.lrow .e{font-family:"Barlow Condensed",sans-serif;font-size:24px;text-align:right;white-space:nowrap;color:var(--c)}
-@media(min-width:600px){.lrow{grid-template-columns:8.5em minmax(0,1fr) auto minmax(0,.8fr) 5.2em}.lrow .lab{grid-column:auto}}
-.ctot{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;padding:12px 14px;background:var(--card);border-radius:12px}
-.ctot .big{font-size:56px;line-height:.9}
-.hist table{border-collapse:collapse;width:100%;font-size:14px}
-.hist th,.hist td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
-.hist th:first-child,.hist td:first-child{text-align:left}
-.hist td button{min-height:36px;font-size:13px;padding:0 10px;margin-top:4px}
-</style>
 <div class="nowg">
   <div>
     <h2 class="vh">現在地を記録</h2>
@@ -267,25 +111,11 @@ body[data-view=graphs] #v-graphs{order:-1}
     </form>
     <p class="small mute">推定1RM＝重量×(1＋回数÷30)。週1回やテスト後の記録がおすすめ。</p>
   </div>
-  <div class="hist"><h2 class="vh" style="font-size:30px">これまでの現在地</h2><div class="scroll"><table id="c-hist"></table></div></div>
+  <div class="hist"><h2 class="vh">これまでの現在地</h2><div class="scroll"><table id="c-hist"></table></div></div>
 </div>
 </section>
 
 <section id="v-graphs" class="view" aria-label="グラフ">
-<style>
-.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.2em,1fr));gap:12px 16px;margin:8px 0 18px}
-.stat{display:grid;gap:2px}
-.stat b{font-family:"Barlow Condensed",sans-serif;font-size:40px;line-height:1;white-space:nowrap}
-.stat span{font-size:13px;color:var(--mute)}
-.heat{border-collapse:separate;border-spacing:3px;font-size:13px}
-.heat th{font-weight:400;color:var(--mute);white-space:nowrap;text-align:left;padding:0 6px 0 0}
-.heat thead th{text-align:center;padding:0 0 2px;line-height:1.25}
-.heat td{min-width:36px;height:30px;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums;background:var(--card)}
-</style>
 <div class="ghead"><h2 class="vh" style="margin:0">グラフ</h2><div class="seg" id="range"><button data-r="m1">1か月</button><button data-r="m3">3か月</button><button data-r="all">全期間</button></div></div>
 <div class="stats" id="gstats"></div>
 <div class="pcard"><h2>朝の体重</h2><div class="fig sm" id="f-bw"><svg id="g-bw" role="img" aria-label="朝の体重の推移"></svg></div></div>
@@ -296,26 +126,10 @@ body[data-view=graphs] #v-graphs{order:-1}
 </section>
 
 <section id="v-plan" class="view" aria-label="プログラム">
-<style>
-#v-plan h3{font-size:22px;margin:28px 0 4px}
-#v-plan table{border-collapse:collapse;width:100%;font-size:15px}
-#v-plan th,#v-plan td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-#v-plan .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-#v-plan .n small{display:block}
-.vt th:first-child{width:8em}
-.vt td.cur{background:var(--card);font-weight:700}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:10px}
-.dt{border:1px solid var(--line);border-radius:12px;padding:12px}
-.dt h4{margin:0 0 4px;font-size:17px}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:10px}
-.notes div{background:var(--card);border-radius:12px;padding:14px 16px}
-.notes h4{margin:0 0 6px;font-size:16px}
-.notes p{margin:0;font-size:15px}
-</style>
 <h2 class="vh">12週プログラム</h2>
 <p class="mute" id="pbase"></p>
-<div class="adjw"><h3 style="margin-top:8px">記録からの自動調整</h3><p class="small mute" style="margin:0 0 6px">前の週の記録から、次の週の重量を自動で決めます（設定でオフにできます）。</p><ol class="adjr small"><li><b>予定より重い重量で全セット・全レップできた</b> → 翌週の同じ曜日（Day）はその重量から。</li><li><b>全セット達成して、最後のセットのきつさが「余裕」</b> → 基準の1RMを＋5kg（ベンチは＋2.5kg）。以降の週すべてに効きます。</li><li><b>予定の回数に2セット以上届かなかった</b> → 翌週も同じ重量。2週続いたら基準を−5kg（ベンチは−2.5kg）。</li></ol><p class="small mute" style="margin:0 0 8px">関節痛か「強い」筋肉痛を記録した週は上げません。</p><div id="adjbox"></div></div>
 <div class="scroll"><table class="vt" id="vt"></table></div>
+<div class="adjw"><h3>記録からの自動調整</h3><p class="small mute" style="margin:0 0 6px">前の週の記録から、次の週の重量を自動で決めます（設定でオフにできます）。</p><ol class="adjr small"><li><b>予定より重い重量で全セット・全レップできた</b> → 翌週の同じ曜日（Day）はその重量から。</li><li><b>全セット達成して、最後のセットのきつさが「余裕」</b> → 基準の1RMを＋5kg（ベンチは＋2.5kg）。以降の週すべてに効きます。</li><li><b>予定の回数に2セット以上届かなかった</b> → 翌週も同じ重量。2週続いたら基準を−5kg（ベンチは−2.5kg）。</li></ol><p class="small mute" style="margin:0 0 8px">関節痛か「強い」筋肉痛を記録した週は上げません。</p><div id="adjbox"></div></div>
 <div id="phases"></div>
 <h3>疲労管理</h3>
 <p class="small mute" style="margin:0">記録タブの「今日のコンディション」に疲労感・睡眠・筋肉痛を入れると、その日の重量調整の目安が自動で出ます。</p>
@@ -339,13 +153,8 @@ body[data-view=graphs] #v-graphs{order:-1}
 </section>
 
 <section id="v-prefs" class="view" aria-label="設定">
-<style>
-#setf{display:grid;gap:16px;max-width:680px}
-fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
-legend{font-weight:700;padding:0 4px}
-.nextc{max-width:680px;margin-top:20px}
-</style>
 <h2 class="vh">設定</h2>
+<div class="settings-grid">
 <form id="setf">
   <fieldset><legend>現在の1RM（このサイクルの基準）</legend>
     <label class="fl" for="tm-sq">スクワット kg<input id="tm-sq" inputmode="decimal"></label>
@@ -357,10 +166,10 @@ legend{font-weight:700;padding:0 4px}
     <label class="fl" for="goal-bp">ベンチ kg<input id="goal-bp" inputmode="decimal"></label>
     <label class="fl" for="goal-dl">デッド kg<input id="goal-dl" inputmode="decimal"></label>
   </fieldset>
-  <fieldset><legend>進め方</legend>
+  <fieldset class="setup-fields"><legend>進め方</legend>
     <label class="fl" for="st-start">サイクル開始日<input type="date" id="st-start"></label>
     <label class="fl" for="st-pull">縦の引き種目<select id="st-pull"><option value="pull">懸垂</option><option value="lat">ラットプルダウン</option></select></label>
-    <div class="fl">現在のサイクル<span class="num" style="font-size:28px;color:var(--ink)" id="st-cycle">1</span></div>
+    <div class="fl">現在のサイクル<span class="num" id="st-cycle">1</span></div>
     <label class="fl" for="st-auto">記録から重量を自動調整<select id="st-auto"><option value="1">オン</option><option value="0">オフ</option></select></label>
     <p class="small mute" style="grid-column:1/-1;margin:4px 0 0">最低重量：予定がこれより軽いときはこの重量にします（空欄で無効。テスト週は対象外）</p>
     <label class="fl" for="min-sq">スクワット<input id="min-sq" inputmode="decimal" placeholder="なし" autocomplete="off"></label>
@@ -402,16 +211,9 @@ legend{font-weight:700;padding:0 4px}
   </fieldset>
   <div class="acts"><button type="submit" class="pri">保存</button><span id="setmsg" class="small mute"></span></div>
 </form>
+<div>
 <div class="pcard nextc" id="syncc">
-  <style>
-  .qrw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
-  #qr{background:#fff;padding:8px;border-radius:8px;width:184px;min-height:184px;justify-self:start;display:grid;place-items:center;color:#141414;font-size:13px;text-align:center;overflow-wrap:anywhere}
-  #qr img,#qr canvas{display:block}
-  #sy-link{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
-  .btnl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
-  @media(max-width:520px){.qrw{grid-template-columns:1fr}}
-  </style>
-  <h2 style="font-size:24px">同期とバックアップ</h2>
+  <h2>同期とバックアップ</h2>
   <p class="small" id="sy-mode" style="margin:0"></p>
   <div id="sy-sync" hidden>
     <div class="qrw"><div id="qr">QRコードを準備中…</div><div><p class="small" style="margin:0 0 8px">スマホのカメラでこのQRを読み取ると、同じ記録につながります。このリンク（同期コード入り）はパスワードと同じなので、他の人には教えないでください。</p><p id="sy-link"></p><div class="acts"><button type="button" id="sy-copy">リンクをコピー</button><span id="sy-msg" class="small mute"></span></div></div></div>
@@ -424,43 +226,16 @@ legend{font-weight:700;padding:0 4px}
   <p id="bk-msg" class="small"></p>
 </div>
 <div class="pcard nextc">
-  <h2 style="font-size:24px">次のサイクルへ</h2>
+  <h2>次のサイクルへ</h2>
   <p class="small">12週目のテスト日にチェックした最高重量（未記録なら推定1RM）を新しい1RMにして、サイクル番号を進め、今日を開始日にします。</p>
   <button id="nextc">テスト結果を反映して次のサイクルへ</button>
   <p id="nextmsg" class="small"></p>
 </div>
+</div>
+</div>
 </section>
 </main>
 
-<style>
-.rt{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;align-items:center;padding:10px 12px 8px;background:#151618;color:#f2f2ee;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-.rt[hidden]{display:none}
-.rt-i{display:grid;gap:2px;min-width:0}
-.rt-lab{font-size:13px;color:#c9cacd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt-t{font:800 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.rt button{background:transparent;color:#f2f2ee;border:1px solid #6a6d72;min-height:48px;font-weight:700;padding:0 12px}
-.rt-bar{grid-column:1/-1;height:4px;background:#3a3d42;border-radius:2px;overflow:hidden}
-.rt-bar i{display:block;height:100%;width:100%;background:#3ccf7a;transition:width .25s linear}
-.rt.done{background:#19663e}.rt.done .rt-lab{color:#f2f2ee}
-body.rt-on .main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}
-.altof{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px dashed currentColor;color:var(--mute);vertical-align:middle;white-space:nowrap}
-.altp{display:grid;gap:8px;margin:10px 0 4px;padding:10px;border:1px dashed var(--line);border-radius:8px}
-.altc{display:flex;flex-wrap:wrap;gap:6px}
-.altc button,.altp>button{min-height:44px;font-size:14px}
-.altr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
-.altr input{min-height:44px}
-.cue{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--ink)}
-#exl .ex{scroll-margin-top:12px}
-.adjn{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--acc)}
-.feel{margin:10px 0 2px}.feel>p{margin:0 0 6px}.feel .chips button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.feel .chips button small{font-size:11px;font-weight:400;opacity:.75}
-.adjw{margin:6px 0 4px}.adjr{margin:0 0 6px;padding-left:1.4em;display:grid;gap:4px}.adjl{margin:0;padding-left:1.2em;display:grid;gap:6px}#v-plan td.adj{color:var(--acc);font-weight:700}
-.sesend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}
-.sesend button{min-height:48px;font-weight:700}
-.sesend.closed{border-style:dashed}
-.sesend.ok{color:var(--acc);font-weight:700}
-.sync[data-s=off] i{background:#f0c233}.sync[data-s=off]{color:#ffe08a}
-@media(min-width:980px){.rt{left:auto;right:24px;bottom:24px;width:380px}body.rt-on .main{padding-bottom:130px}}
-</style>
 <div class="rt" id="rt" hidden>
   <div class="rt-i"><span class="rt-lab" id="rt-lab" aria-live="polite">休憩中</span><b class="rt-t" id="rt-t">3:00</b></div>
   <button type="button" id="rt-plus">＋30秒</button><button type="button" id="rt-end">終了</button>
@@ -675,8 +450,8 @@ function exHTML(e,id){
   const big=e.main?(e.test?e.tws[2]:e.tw):null;
   const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:e.seed?`<div class="tgt sm"><small>目安</small>${esc(fmt(e.seed))}kg</div>`:e.base?`<div class="tgt sm"><small>基準</small>${esc(fmt(e.base))}kg${e.last?`<small>前回 ${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</small>`:''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
   const pw=e.main?(e.test?e.tws[0]:e.tw):null;
-  const rows=e.sets.map((t,i)=>`<li class="set${t.d?' d':''}"><span class="no">${e.test?(['1st','2nd','3rd'][i]||i+1):i+1}</span><input id="w-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" value="${t.w==null?'':esc(t.w)}" placeholder="${bw?'自重':'kg'}" aria-label="${esc(e.name)} ${i+1}セット目の重量"><span class="u">kg ×</span><input id="r-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" value="${t.r==null?'':esc(t.r)}" placeholder="回" aria-label="${esc(e.name)} ${i+1}セット目の回数"><button class="ck" data-k="${e.key}" data-i="${i}" aria-pressed="${t.d}" aria-label="${esc(e.name)} ${i+1}セット目を完了">${CK}</button></li>`).join('');
-  return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.alt?`${esc(e.name)}<span class="altof">${esc(e.nm||nm(e.k))}の代わり</span>`:''}${e.alt?'':(e.main?`<span class="tag">${TAG[e.k]}</span>`:'')+esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}${CUES[e.k]?`<span class="cue">ポイント：${esc(CUES[e.k])}</span>`:''}${e.ad&&e.ad.w!==e.ad.base?`<span class="adjn">自動調整 ${fmt(e.ad.base)}→${fmt(e.ad.w)}kg：${esc(e.ad.why.join('、'))}</span>`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<ol class="sets">${rows}</ol>${e.main&&!e.test?feelHTML(e):''}${S.altOpen===e.key?altPanel(e):''}<div class="exf">${dn===0?`<button type="button" class="skipx" data-skip="${e.key}" data-v="1" aria-label="${esc(e.name)}は今日やらない">× やらない</button>`:''}<button data-alt-open="${e.key}">${e.alt?'種目を戻す・変える':'種目を変える'}</button><button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
+  const rows=e.sets.map((t,i)=>`<li class="set${t.d?' d':''}"><span class="no">${e.test?(['1st','2nd','3rd'][i]||i+1):i+1}</span><input id="w-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" value="${t.w==null?'':esc(t.w)}" placeholder="${bw?'自重':'kg'}" aria-label="${esc(e.name)} ${i+1}セット目の重量"><span class="u">×</span><input id="r-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" value="${t.r==null?'':esc(t.r)}" placeholder="回" aria-label="${esc(e.name)} ${i+1}セット目の回数"><button class="ck" data-k="${e.key}" data-i="${i}" aria-pressed="${t.d}" aria-label="${esc(e.name)} ${i+1}セット目を完了">${CK}</button></li>`).join('');
+  return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.alt?`${esc(e.name)}<span class="altof">${esc(e.nm||nm(e.k))}の代わり</span>`:''}${e.alt?'':(e.main?`<span class="tag">${TAG[e.k]}</span>`:'')+esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}${CUES[e.k]?`<span class="cue">ポイント：${esc(CUES[e.k])}</span>`:''}${e.ad&&e.ad.w!==e.ad.base?`<span class="adjn">自動調整 ${fmt(e.ad.base)}→${fmt(e.ad.w)}kg：${esc(e.ad.why.join('、'))}</span>`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<div class="set-labels" aria-hidden="true"><span>セット</span><span>重量 (kg)</span><span>回数</span><span>完了</span></div><ol class="sets">${rows}</ol>${e.main&&!e.test?feelHTML(e):''}${S.altOpen===e.key?altPanel(e):''}<div class="exf">${dn===0?`<button type="button" class="skipx" data-skip="${e.key}" data-v="1" aria-label="${esc(e.name)}は今日やらない">× やらない</button>`:''}<button data-alt-open="${e.key}">${e.alt?'種目を戻す・変える':'種目を変える'}</button><button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
 }
 const CUES={bp:'顎を引く',vp:'顎を引く'};
 function feelHTML(e){return `<div class="feel"><p class="small"><b>最後のセットのきつさ</b><span class="mute">（あと何回できたか）</span></p><div class="chips" style="--n:3">${FEEL.map((l,i)=>`<button type="button" data-feel="${e.key}" data-v="${i+1}" aria-pressed="${e.feel===i+1}">${l}<small>${['3回以上','1〜2回','0回'][i]}</small></button>`).join('')}</div></div>`}
@@ -699,8 +474,8 @@ function condHTML(m){
   const chip=(f,v,lab,on)=>`<button type="button" data-cf="${f}" data-v="${v}" aria-pressed="${on}">${lab}</button>`;
   return `<details class="cond" id="condd"${open?' open':''} style="--lc:${ad?LV[ad.lv][1]:'var(--mute)'}"><summary>今日のコンディション${ad?` <span class="lv">${LV[ad.lv][0]}</span>`:''}<span class="sum">${esc(condText(c)||'未入力')}</span></summary><div class="cbody">
 <div class="crc"><span class="lb">疲労感</span><div class="chips" style="--n:5">${[1,2,3,4,5].map(v=>chip('fat',v,v,+c.fat===v)).join('')}</div></div>
-<p class="small mute" style="margin:-2px 0 2px calc(4.6em + 8px)">${c.fat?esc(FAT[c.fat]):'1 元気 〜 5 限界'}</p>
-<div class="crc"><label class="lb" for="cd-sleep">睡眠</label><div style="display:flex;gap:8px;align-items:center"><input id="cd-sleep" inputmode="decimal" autocomplete="off" value="${c.sleep==null?'':esc(c.sleep)}" placeholder="7" style="width:6em;text-align:right"><span class="small mute">時間</span></div></div>
+<p class="small mute fat-note">${c.fat?esc(FAT[c.fat]):'1 元気 〜 5 限界'}</p>
+<div class="crc"><label class="lb" for="cd-sleep">睡眠</label><div style="display:flex;gap:8px;align-items:center"><input id="cd-sleep" inputmode="decimal" autocomplete="off" value="${c.sleep==null?'':esc(c.sleep)}" placeholder="7"><span class="small mute">時間</span></div></div>
 <p class="small mute" style="margin:6px 0 0">筋肉痛</p>
 ${PARTS.map(([p,n])=>`<div class="crc"><span class="lb">${n}</span><div class="chips" style="--n:4">${SORE.map((l,v)=>chip('sore.'+p,v,l,(+so[p]||0)===v)).join('')}</div></div>`).join('')}
 <div class="crc"><span class="lb">関節痛</span><div class="chips" style="--n:2">${chip('pain',0,'なし',!c.pain)}${chip('pain',1,'あり',!!c.pain)}</div></div>
@@ -716,7 +491,7 @@ function renderRib(){
 function renderLog(){
   const m=model(S.w,S.d),A=all(),date=(m.sv&&m.sv.date)||todayStr();
   $('#days').innerHTML=DAYS.map(d=>{const st=A[sid(m.c,S.w,d)],tag=stLabel(st);return `<button data-day="${d}" aria-pressed="${d===S.d}">Day ${d}${tag?`<small> ${tag}</small>`:''}</button>`}).join('')+`<button id="follow" class="fol" aria-pressed="${S.follow}" title="他の端末で記録中のセッションに自動で切り替えます">ライブ追従 ${S.follow?'ON':'OFF'}</button>`;
-  $('#stitle').innerHTML=`W${S.w} · Day ${S.d}<span>${esc(m.P.ph.n)}</span>`;
+  $('#stitle').innerHTML=`<span>${esc(m.P.ph.n)}</span>W${S.w} <i>/</i> Day ${S.d}`;
   $('#srpe').textContent=m.P.ph.rpe;
   $('#sdate').value=date;
   const b=bwOn(date);$('#sbw').value=b==null?'':b;
@@ -1143,6 +918,5 @@ route();renderAll();renderSync();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
 </script>
-<link rel="stylesheet" href="scoreboard.css">
 </body>
 </html>
