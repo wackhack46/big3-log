@@ -700,3 +700,7 @@ body.rt-on .main { padding-bottom: calc(var(--bottom) + 154px); }
 #c-hist tr.sel td { background: var(--field); }
 #n-manual { margin-top: 14px; }
 #n-manual td { text-align: left; }
+
+/* セッションの終わりのボタン（種目を加える・このセッションを終える）— 機能追加: Claude */
+.sesbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.xaddp { margin-top: -8px; margin-bottom: 20px; }

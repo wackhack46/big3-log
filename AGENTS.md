@@ -37,6 +37,8 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - 種目の `ex[キー].alt`（その日だけの代わりの種目名）。`alt` がある記録は BIG3 の推定1RM・使用重量・週のセット数に含めない
 - プログラムの種目は `x(種目キー, セット, 回数, %, メモ)`。`nm`（画面の種目名を変える。例：Day C の懸垂枠＝ラットプルダウン）と `ak`（基準重量のキー）を付けることがある。種目キー `dip` はアシストディップス（重さはアシスト量）
 - 現在地は保存しない。`nowAt(種目, 週)` が、その週までの記録（回数＋きつさから見た余力で推定1RM）と、自動調整後の基準の1RMの高い方を返す。グラフの推定1RM・トータル、記録タブの BIG3 トータルも同じ値。`checkins/*` は以前の手入力の記録で、表示と削除だけ（新しく書かない）
+- 予定にない、その日だけ追加した種目は `ex['x番号_種目キー']`（例 `x1_dip`）に `extra: true` 付きで保存する。BIG3 の集計・自動調整には含めない。種目キーが分からない名前は `other`
+- 補助種目の自動の重量アップ `PROG`（例：ライイングエクステンションは3セット目が10回で次回 +2.5kg）。最後のセットが「限界」なら翌週の同じ Day は同じ重量
 - 種目の `ex[キー].skip`（その日やらなかった種目。true のとき。セットが1つも完了していないときだけ付けられる）。完了の判定ではやらなかった BIG3 は除いて数える
 - 種目の `ex[キー].feel`（BIG3の最後のセットのきつさ。1=余裕・2=ちょうど・3=限界）と、設定の `auto`（記録からの自動調整。false でオフ）。翌週の目標重量は保存せず、毎回記録から計算する（`adj()` / `tgt()`）
 - `sw.js` の動き。**ファイルを追加・改名したら `sw.js` の `CORE` を直し、`V` の番号を1つ上げる**（例 `big3-v1` → `big3-v2`）
@@ -51,11 +53,11 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 `sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
 `rs-big3` `rs-bench` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd` `rs-ios` `ios-n1` `ios-n2`（休憩タイマーの設定。`rs-ios` はiPhoneの時計アプリのタイマーをショートカット経由で開始する設定）
 `rt` `rt-lab` `rt-t` `rt-p` `rt-plus` `rt-end`（休憩タイマーのバー。`body.rt-on` のときに表示）
-`sesend` `ses-close`（セッションを終える・再開する）、`adjbox`（プログラムタブの自動調整の一覧）、`ai-copy` `ai-msg` `ai-text`（Claude に渡す：直近の記録をコピー）、`alt-in-{種目キー}`（代わりの種目名の入力欄。クラス `alt-in`）
+`sesend` `ses-close`（セッションを終える・再開する）、`ses-add` `xadd-in`（種目を加える）、`adjbox`（プログラムタブの自動調整の一覧）、`ai-copy` `ai-msg` `ai-text`（Claude に渡す：直近の記録をコピー）、`alt-in-{種目キー}`（代わりの種目名の入力欄。クラス `alt-in`）
 画面のセクション：`v-log` `v-progress` `v-cal` `v-now` `v-graphs` `v-plan` `v-prefs`
 
 ### data 属性とセレクタ（そのまま残す）
-- `data-nw`（現在地の週を選ぶ）、`data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-alt-open` `data-alt-pick` `data-alt-set` `data-alt-clear`（代わりの種目）、`data-feel` + `data-v`（きつさ）、`data-skip` + `data-v`（やらない＝1・元に戻す＝0）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
+- `data-nw`（現在地の週を選ぶ）、`data-k` `data-i` `data-f`（セットの入力）、`data-rest`（休憩タイマーを手動で開始）、`data-alt-open` `data-alt-pick` `data-alt-set` `data-alt-clear`（代わりの種目）、`data-feel` + `data-v`（きつさ）、`data-skip` + `data-v`（やらない＝1・元に戻す＝0）、`data-xadd` `data-xadd-set` `data-xrm`（追加した種目を加える・外す）、`data-add` `data-rm`、`data-day`、`data-w`、`data-cf` `data-v`（コンディション）、`data-date`、`data-open`、`data-del`、`data-r`（グラフの期間）
 - クラス `ck`（セット完了ボタン）、`fig`（グラフの箱。ResizeObserver が監視）、`nav.tabs a`（タブ）、`#range button`
 - `aria-pressed` / `aria-current` は状態を表すので残す（見た目はこれをセレクタに使ってよい）
 - 下のタブの「記録」（`nav.tabs a[href="#log"]`）を押すと、今のセッションに移動する（`jumpCurrent()`）。リンク先は `#log` のまま
