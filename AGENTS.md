@@ -30,7 +30,7 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - localStorage のキー：`big3:key`（同期コード）、`big3:data`（同期なしモードの保存先）
 - URL の `?k=同期コード` の扱い、`fireDB()`, `localDB()`, `subscribe()`, `write()`, `pushDoc()`, `queue()` の処理
 - バックアップ JSON の形式（`{app, version, exported, docs}`）
-- 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `ios`, `big3`（スクワット・デッド）, `bench`, `back`, `legs`, `arms` 秒、`rv` は移行済みの印）と `minw`（BIG3の最低重量 kg。0で無効）、`accw`（補助種目の基準重量 kg。0なら前回の重量。キーは種目キー、Day C のラットプルダウンは `lat`）。`start` が空のときは、そのサイクルで一番古いセッションの日付を開始日として扱う（`startD()`）
+- 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `ios`, `big3`（スクワット・デッド）, `bench`, `back`, `legs`, `arms` 秒、`rv` は移行済みの印）と `minw`（BIG3の最低重量 kg。0で無効）、`accw`（補助種目の基準重量 kg。0なら前回の重量。キーは種目キー、Day C のラットプルダウンは `lat`）。`start` が空のときは、そのサイクルで一番古いセッションの日付を開始日として扱う（`startD()`）。今の週 `curWeek()` は日付ではなく進み具合（3つの Day が完了・終了していない最初の週）で決まり、現在地の週の日付は実際に記録した日から出す（`weekSpan()`）
 - iPhone のショートカット名の決まり：`BIG3休憩{分}分{秒}秒`（例 `BIG3休憩3分`）。`iosName()` で作る。変えるとユーザーが作ったショートカットが動かなくなる
 - localStorage の `big3:timer`（休憩タイマーの残り時間）
 - セッションの `closed`（手動で終了した日。`closedAt` は終了した時刻）。カレンダーや次の Day の判定では「完了」と同じ扱い

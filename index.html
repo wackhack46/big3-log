@@ -163,6 +163,7 @@
     <label class="fl" for="st-pull">縦の引き種目<select id="st-pull"><option value="pull">懸垂</option><option value="lat">ラットプルダウン</option></select></label>
     <div class="fl">現在のサイクル<span class="num" id="st-cycle">1</span></div>
     <label class="fl" for="st-auto">記録から重量を自動調整<select id="st-auto"><option value="1">オン</option><option value="0">オフ</option></select></label>
+    <p class="small mute" style="grid-column:1/-1;margin:4px 0 0">週は日付ではなく記録の進み具合で進みます（3つの Day が完了か終了になったら次の週）。休んだ期間があっても週は飛びません。</p>
     <p class="small mute" style="grid-column:1/-1;margin:4px 0 0">最低重量：予定がこれより軽いときはこの重量にします（空欄で無効。テスト週は対象外）</p>
     <label class="fl" for="min-sq">スクワット<input id="min-sq" inputmode="decimal" placeholder="なし" autocomplete="off"></label>
     <label class="fl" for="min-bp">ベンチプレス<input id="min-bp" inputmode="decimal" placeholder="なし" autocomplete="off"></label>
@@ -360,7 +361,8 @@ const est=k=>Math.max(effTM(k),cycleBest(k),chkBest(k)); /* 控えめな推定�
 const RIRF={1:3,2:1.5,3:0},RIRP=[2.5,1.5,1];
 const e1x=(w,reps)=>!(w>0)||!(reps>0)?0:(reps<=1?w:w*(1+Math.min(reps,12)/30));
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-function weekSpan(w){const st=parseD(startD());const a=new Date(st.getTime()+(w-1)*7*864e5),b=new Date(a.getTime()+6*864e5);return{a:ymd(a),b:ymd(b)}}
+function weekSpan(w){const A=all(),c=S.set.cycle;let a='',b='';for(const d of DAYS){const s=A[sid(c,w,d)];if(s&&anyDone(s)&&parseD(s.date)){if(!a||s.date<a)a=s.date;if(!b||s.date>b)b=s.date}}return{a,b}}
+const spanTxt=sp=>!sp.a?'まだ記録なし':sp.a===sp.b?fmtD(sp.a):`${fmtD(sp.a)}〜${fmtD(sp.b)}`;
 function weekBest(k,w){const A=all(),c=S.set.cycle;let b=null;
   for(const d of DAYS){const s=A[sid(c,w,d)];if(!s||!s.ex)continue;const P=plan(w,d);
     for(const [key,e] of Object.entries(s.ex)){if(e.k!==k||e.skip||e.alt)continue;const pe=P.list[parseInt(key,10)],fe=+e.feel||0;
@@ -371,7 +373,7 @@ function weekHas(w){const A=all(),c=S.set.cycle;return DAYS.some(d=>anyDone(A[si
 function nowWeeks(){let m=0;for(let w=1;w<=12;w++)if(weekHas(w))m=w;return Math.max(m,Math.min(curWeek(),m+1)||1)}
 function nowAt(k,w){const base=S.set.tm[k]+adj()[Math.min(12,w+1)].off[k];let r={v:base,src:'base',best:weekBest(k,w)};
   for(let v=1;v<=w;v++){const b=v===w?r.best:weekBest(k,v);if(b&&b.v>r.v)r={...r,v:b.v,src:'rec',from:b}}
-  const end=weekSpan(w).b;for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<startD()||c.date>end)continue;const l=c.lifts[k],v=l?e1(+l.w,+l.r):0;if(v>r.v)r={...r,v,src:'chk',chk:{date:c.date,w:+l.w,r:+l.r}}}
+  const end=weekSpan(w).b||todayStr();for(const c of Object.values(S.chk)){if(!c||!c.lifts||!c.date||c.date<startD()||c.date>end)continue;const l=c.lifts[k],v=l?e1(+l.w,+l.r):0;if(v>r.v)r={...r,v,src:'chk',chk:{date:c.date,w:+l.w,r:+l.r}}}
   r.base=base;return r}
 const nowTot=w=>KS.reduce((a,k)=>a+nowAt(k,w).v,0);
 const nowEst=k=>nowAt(k,nowWeeks()).v;
@@ -382,7 +384,8 @@ function nowSeries(){const o={tot:[],sq:[],bp:[],dl:[]},st=parseD(startD()).getT
   for(const k of ['tot',...KS])o[k].sort((a,b)=>a.t-b.t);return o}
 function lastAcc(name,excl){let best=null;const nk=nmKey(name);for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(nmKey(e.n)!==nk)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r,sets:e.sets||[]}}}}return best}
 function startD(){if(parseD(S.set.start))return S.set.start;let m='';for(const s of Object.values(all()))if(s&&s.cycle===S.set.cycle&&validS(s)&&parseD(s.date)&&(!m||s.date<m))m=s.date;return m||todayStr()}
-function curWeek(){const st=parseD(startD()),t=parseD(todayStr());if(!st)return 1;const diff=Math.round((t-st)/864e5);return Math.min(12,Math.max(1,Math.floor(diff/7)+1))}
+/* 今の週は日付ではなく進み具合で決める：3つの Day が完了（または終了）していない最初の週。休んだ期間があっても週は飛ばない */
+function curWeek(){const A=all(),c=S.set.cycle;for(let w=1;w<=12;w++)if(!DAYS.every(d=>complete(A[sid(c,w,d)])))return w;return 12}
 function curPos(){const A=all(),c=S.set.cycle;let w=curWeek();while(w<12&&DAYS.every(d=>complete(A[sid(c,w,d)])))w++;return{w,d:nextDay(w)}}
 function nextDay(w){const A=all();for(const d of DAYS)if(!complete(A[sid(S.set.cycle,w,d)]))return d;return 'C'}
 function wtList(){const o={};for(const c of Object.values(S.chk))if(c&&+c.bw>0&&parseD(c.date))o[c.date]=+c.bw;for(const w of Object.values(S.wt))if(w&&+w.kg>0&&parseD(w.date))o[w.date]=+w.kg;return Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1).map(([date,kg])=>({date,kg,t:parseD(date).getTime(),v:kg}))}
@@ -606,22 +609,22 @@ function renderNow(){
   const W=nowWeeks();if(!S.nowPick||!S.nowW||S.nowW>W)S.nowW=W;const w=S.nowW,sp=weekSpan(w),P=plan(w,'A');
   $('#n-week').innerHTML=Array.from({length:W},(_,i)=>i+1).map(i=>`<button type="button" data-nw="${i}" aria-pressed="${i===w}">W${i}</button>`).join('');
   const cur={},prev={};for(const k of KS){cur[k]=nowAt(k,w);if(w>1)prev[k]=nowAt(k,w-1)}
-  const tot=r05(KS.reduce((a,k)=>a+cur[k].v,0)),ptot=w>1?r05(KS.reduce((a,k)=>a+prev[k].v,0)):r05(KS.reduce((a,k)=>a+S.set.tm[k],0)),g=gsum(),bw=bwUpTo(sp.b);
+  const tot=r05(KS.reduce((a,k)=>a+cur[k].v,0)),ptot=w>1?r05(KS.reduce((a,k)=>a+prev[k].v,0)):r05(KS.reduce((a,k)=>a+S.set.tm[k],0)),g=gsum(),bw=bwUpTo(sp.b||todayStr());
   const sg=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(r05(v)));
   const fl=b=>b.feel?`きつさ「${FEEL[b.feel-1]}」`:`余力${fmt(b.rir)}回と仮定`;
   const line=(k)=>{const c=cur[k],b=c.best;const wk=b?`今週のベスト ${fmt(b.w)}kg×${b.r}（${fl(b)}）→ 推定${fmt(r05(b.v))}kg`:'今週はこの種目の記録なし';
     const why=c.src==='base'?`基準の1RM ${fmt(c.base)}kg の方が高いので、こちらを現在地に`:c.src==='rec'?(c.from.week===w?'今週の記録から':`W${c.from.week}の記録（${fmt(c.from.w)}kg×${c.from.r}）から`):`手入力の記録（${fmtD(c.chk.date)}）から`;
     return `<p class="nsrc">${esc(wk)}<br>${esc(why)}</p>`};
-  $('#n-card').innerHTML=`<p class="small mute" style="margin:0 0 4px">W${w}・${esc(P.ph.n)}（${esc(fmtD(sp.a))}〜${esc(fmtD(sp.b))}）</p>
+  $('#n-card').innerHTML=`<p class="small mute" style="margin:0 0 4px">W${w}・${esc(P.ph.n)}（${esc(spanTxt(sp))}）</p>
 <div class="tot"><span class="big">${fmt(tot)}</span><span>kg / <b>${fmt(g)}</b>kg</span><span class="mute nrest">${tot>=g?'目標達成':`あと ${fmt(r05(g-tot))}kg`}</span></div>
 <p class="small" style="margin:6px 0 0">${w>1?'前の週から':'開始時から'} <b class="ndelta">${sg(tot-ptot)}kg</b>${bw?` ・ 体重比 ${(tot/bw.kg).toFixed(2)}倍（朝の体重 ${fmt(bw.kg)}kg・${esc(fmtD(bw.date))}）`:''}</p>
 <div class="stk">${KS.map(k=>`<i style="width:${Math.min(100,cur[k].v/g*100).toFixed(2)}%;background:var(--${k})"></i>`).join('')}</div>
 <div id="n-lifts">${KS.map(k=>`<div class="row" style="--c:var(--${k})"><span>${LIFT[k]}</span><span class="bar"><i style="width:${Math.min(100,cur[k].v/S.set.goal[k]*100).toFixed(1)}%"></i></span><span class="v"><b>${fmt(r05(cur[k].v))}</b> / ${fmt(S.set.goal[k])}kg${w>1?`<br><small>${sg(cur[k].v-prev[k].v)}</small>`:''}</span></div>${line(k)}`).join('')}</div>`;
   const rows=[];let pt=null;const ws=Array.from({length:W},(_,i)=>i+1);
   const base={tot:r05(KS.reduce((a,k)=>a+S.set.tm[k],0))};
-  const cells=ws.map(i=>{const sp2=weekSpan(i),b2=bwUpTo(sp2.b),vs=KS.map(k=>nowAt(k,i)),t=r05(vs.reduce((a,x)=>a+x.v,0));return{i,sp2,b2,vs,t}});
+  const cells=ws.map(i=>{const sp2=weekSpan(i),b2=bwUpTo(sp2.b||todayStr()),vs=KS.map(k=>nowAt(k,i)),t=r05(vs.reduce((a,x)=>a+x.v,0));return{i,sp2,b2,vs,t}});
   let prevT=base.tot;for(const c of cells){c.d=c.t-prevT;prevT=c.t}
-  $('#c-hist').innerHTML=`<thead><tr><th>週</th><th>体重</th><th>SQ</th><th>BP</th><th>DL</th><th>合計</th><th>前週比</th></tr></thead><tbody>${cells.slice().reverse().map(c=>`<tr${c.i===w?' class="sel"':''}><td><b>W${c.i}</b><br><small>${esc(fmtD(c.sp2.a))}〜</small></td><td>${c.b2?esc(fmt(c.b2.kg)):'—'}</td>${c.vs.map(x=>`<td><b>${fmt(r05(x.v))}</b><br><small>${x.src==='base'?'基準':x.src==='chk'?'手入力':`${fmt(x.from.w)}×${x.from.r}`}</small></td>`).join('')}<td><b>${fmt(c.t)}</b></td><td>${(c.d>0?'＋':c.d<0?'−':'±')+fmt(Math.abs(r05(c.d)))}</td></tr>`).join('')}<tr><td><b>開始時</b><br><small>${esc(fmtD(startD()))}</small></td><td>—</td>${KS.map(k=>`<td><b>${fmt(S.set.tm[k])}</b><br><small>基準</small></td>`).join('')}<td><b>${fmt(base.tot)}</b></td><td></td></tr></tbody>`;
+  $('#c-hist').innerHTML=`<thead><tr><th>週</th><th>体重</th><th>SQ</th><th>BP</th><th>DL</th><th>合計</th><th>前週比</th></tr></thead><tbody>${cells.slice().reverse().map(c=>`<tr${c.i===w?' class="sel"':''}><td><b>W${c.i}</b><br><small>${esc(c.sp2.a?fmtD(c.sp2.a)+(c.sp2.b!==c.sp2.a?'〜':''):'—')}</small></td><td>${c.b2?esc(fmt(c.b2.kg)):'—'}</td>${c.vs.map(x=>`<td><b>${fmt(r05(x.v))}</b><br><small>${x.src==='base'?'基準':x.src==='chk'?'手入力':`${fmt(x.from.w)}×${x.from.r}`}</small></td>`).join('')}<td><b>${fmt(c.t)}</b></td><td>${(c.d>0?'＋':c.d<0?'−':'±')+fmt(Math.abs(r05(c.d)))}</td></tr>`).join('')}<tr><td><b>開始時</b><br><small>${esc(fmtD(startD()))}</small></td><td>—</td>${KS.map(k=>`<td><b>${fmt(S.set.tm[k])}</b><br><small>基準</small></td>`).join('')}<td><b>${fmt(base.tot)}</b></td><td></td></tr></tbody>`;
   const cl=chkList().reverse();
   $('#n-manual').innerHTML=cl.length?`<details class="small"${S.delArm?' open':''}><summary>以前に手入力した記録（${cl.length}件）</summary><table><tbody>${cl.map(c=>`<tr><td><b>${esc(fmtD(c.date))}</b></td><td>${KS.map(k=>{const l=c.lifts&&c.lifts[k];return l?`${TAG[k]} ${esc(fmt(l.w))}×${esc(l.r)}`:''}).filter(Boolean).join(' / ')||'体重のみ'}</td><td><button type="button" data-del="${esc(c.date)}">${S.delArm===c.date?'本当に削除':'削除'}</button></td></tr>`).join('')}</tbody></table></details>`:'';
 }
