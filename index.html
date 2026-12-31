@@ -122,7 +122,7 @@
 <h2 class="vh">12週プログラム</h2>
 <p class="mute" id="pbase"></p>
 <div class="scroll"><table class="vt" id="vt"></table></div>
-<div class="adjw"><h3>記録からの自動調整</h3><p class="small mute" style="margin:0 0 6px">前の週の記録から、次の週の重量を自動で決めます（設定でオフにできます）。</p><ol class="adjr small"><li><b>予定より重い重量で全セット・全レップできた</b> → 翌週の同じ曜日（Day）はその重量から。</li><li><b>全セット達成して、最後のセットのきつさが「余裕」</b> → 基準の1RMを＋5kg（ベンチは＋2.5kg）。以降の週すべてに効きます。</li><li><b>予定の回数に2セット以上届かなかった、または最後のセットが「限界」</b> → 翌週の同じ Day も同じ重量。回数に届かない週が2週続いたら基準を−5kg（ベンチは−2.5kg）。</li></ol><p class="small mute" style="margin:0 0 8px">関節痛か「強い」筋肉痛を記録した週は上げません。</p><div id="adjbox"></div></div>
+<div class="adjw"><h3>記録からの自動調整</h3><p class="small mute" style="margin:0 0 6px">前の週の記録から、次の週の重量を自動で決めます（設定でオフにできます）。</p><ol class="adjr small"><li><b>予定より重い重量で全セット・全レップできた</b> → 翌週の同じ曜日（Day）はその重量から。</li><li><b>全セット達成して、最後のセットのきつさが「余裕」</b> → 基準の1RMを＋5kg（ベンチは＋2.5kg）。以降の週すべてに効きます。Day C の軽いデッドリフト（フォーム練習）の「余裕」では上げません。</li><li><b>予定の回数に2セット以上届かなかった、または最後のセットが「限界」</b> → 翌週の同じ Day も同じ重量。回数に届かない週が2週続いたら基準を−5kg（ベンチは−2.5kg）。</li></ol><p class="small mute" style="margin:0 0 8px">関節痛か「強い」筋肉痛を記録した週は上げません。</p><div id="adjbox"></div></div>
 <div id="phases"></div>
 <h3>疲労管理</h3>
 <p class="small mute" style="margin:0">記録タブの「今日のコンディション」に疲労感・睡眠・筋肉痛を入れると、その日の重量調整の目安が自動で出ます。</p>
@@ -309,6 +309,8 @@ function plan(w,d){
 /* 記録からの自動調整。週wの目標は「週w-1までの記録」だけから決まる（同じ週の入力で目標は動かない）。保存はせず毎回記録から計算するので、どの端末でも同じ結果になる。 */
 const STEP={sq:5,bp:2.5,dl:5},FEEL=['余裕','ちょうど','限界'];
 const sc=(w,r)=>w*(1+Math.min(r,12)/30);
+/* フォーム練習用の軽い日。「余裕」で当然なので、基準の1RMを上げる判断には使わない */
+const isLight=(d,k)=>k==='dl'&&d==='C';
 let ADJ=null;
 function tgtOf(a,w,d,k,pct,R){
   const base=rnd(S.set.tm[k]*pct/100),off=a?a.off[k]:0;let v=rnd((S.set.tm[k]+off)*pct/100);const why=[];
@@ -340,7 +342,7 @@ function adj(){
       const bad=x=>x.short>=2||(x.feel===3&&x.short>=1);
       const fail=ins.some(bad);
       const block=ins.some(x=>x.cond&&(x.cond.pain||USE[k].some(p=>(+((x.cond.sore||{})[p])||0)>=3)));
-      const easy=!fail&&ins.every(x=>x.complete)&&ins.some(x=>x.feel===1)&&!ins.some(x=>x.feel===3);
+      const easy=!fail&&ins.every(x=>x.complete)&&ins.some(x=>x.feel===1&&!isLight(x.d,k))&&!ins.some(x=>x.feel===3);
       if(fail){
         for(const x of ins)if(bad(x))(fixN[x.d]||(fixN[x.d]={}))[k]={cap:x.T,R:x.R,why:`W${w}で予定の回数に届かなかったので同じ重量`};
         if(prevFail[k]){off[k]-=STEP[k];logN.push({k,dv:-STEP[k],why:`W${w-1}・W${w}と2週続けて予定の回数に届かなかった`})}
