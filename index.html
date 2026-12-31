@@ -259,16 +259,16 @@ const x=(k,s,r,p,n)=>typeof p==='string'&&p!=='T'?{k,s,r,p:null,n:p}:{k,s,r,p,n}
 const PH=[
 {n:'ボリューム期',rpe:'RPE 7〜8：各セット2〜3回の余力を残す。8〜10レップで量をこなし、フォームを固める。',vol:{sq:'10〜15',bp:'20',dl:'10'},d:{
 A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),x('vp',4,'8-12'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',3,'10-12')],
-B:[x('dl',5,6,[65,67.5,70,72.5]),x('bp',7,6,[65,67.5,70,72.5]),{...x('vp',4,'10-12'),to:3},{...x('vp',4,'10-12','全セット12回できたら次回+2.5kg。握力が残らなければストラップを使う'),nm:'ラットプルダウン',ak:'lat',own:true,w0:50,from:4},{...x('bul',3,'10','片脚ずつ'),to:3},x('ext',3,'10-12','3セット目が10回できたら次回+2.5kg（自動）')],
-C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,8,[55,57.5,60,62.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',4,'8-12'),nm:'ラットプルダウン',ak:'lat',own:true},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',2,'10-12')]}},
+B:[x('dl',5,6,[65,67.5,70,72.5]),x('bp',7,6,[65,67.5,70,72.5]),{...x('vp',4,'10-12'),to:3},{...x('vp',4,'10-12','全セット12回できたら次回+2.5kg（自動）。握力が残らなければストラップを使う'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:12,inc:2.5},w0:50,from:4},{...x('bul',3,'10','片脚ずつ'),to:3},x('ext',3,'10-12','3セット目が10回できたら次回+2.5kg（自動）')],
+C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,8,[55,57.5,60,62.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',4,'8-12','全セット10回できたら次回+2.5kg（自動）'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:10,inc:2.5}},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',2,'10-12')]}},
 {n:'ストレングス期',rpe:'RPE 8：余力1〜2回。重量を上げ、セット数を絞る。',vol:{sq:'10未満',bp:'12',dl:'6'},d:{
 A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),x('vp',4,'6-10','余裕があれば加重'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10'),x('ham',3,'10-12')],
 B:[x('dl',6,4,[72.5,75,77.5,80]),x('bp',4,4,[75,77.5,80,82.5]),x('rdl',3,'8'),x('vp',3,'10'),x('ext',3,'10','3セット目が10回できたら次回+2.5kg（自動）')],
-C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,6,[65,67.5,70,72.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),x('bul',3,'8','片脚ずつ'),{...x('vp',4,'8-12'),nm:'ラットプルダウン',ak:'lat',own:true},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}},
+C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,6,[65,67.5,70,72.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),x('bul',3,'8','片脚ずつ'),{...x('vp',4,'8-12','全セット10回できたら次回+2.5kg（自動）'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:10,inc:2.5}},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}},
 {n:'ピーク期',rpe:'RPE 8〜9：5レップ以下で高重量に慣れる。潰れる手前で止める。',vol:{sq:'6',bp:'10',dl:'3'},d:{
 A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),x('vp',3,'6-8'),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',2,'10'),x('ham',2,'10-12')],
 B:[x('dl',3,2,[82.5,85,87.5]),x('bp',3,2,[85,87.5,90]),x('rdl',2,'8','軽め'),x('vp',3,'10'),x('ext',2,'10','3セット目が10回できたら次回+2.5kg（自動）')],
-C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',2,'8','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',3,'8'),nm:'ラットプルダウン',ak:'lat',own:true},x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}}];
+C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',2,'8','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',3,'8','全セット8回できたら次回+2.5kg（自動）'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:8,inc:2.5}},x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}}];
 const TEST={n:'テスト週',rpe:'調整と1RMテスト。Day A・Bは軽く動かすだけ。テスト日はアップ（バー×10→50%×5→70%×3→80%×1→90%×1）の後に3回試技し、成功した試技だけ✓。',d:{
 A:[x('sq',2,2,[75]),x('bp',3,2,[75]),x('side',2,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')],
 B:[x('dl',2,2,[75]),x('bp',2,1,[85])],
@@ -411,12 +411,14 @@ function model(w,d){
     let tw=null,tws=null,ad=null;
     if(main){if(e.test){const b=est(e.k);tws=ATT.map(a=>rnd(b*a/100))}else{ad=tgt(w,d,e.k,e.pct,+e.r);tw=ad.w}}
     const last=main?null:e.own&&!alt?(lastAcc(name,id,d)||(e.w0?null:lastAcc(name,id))):lastAcc(name,id),se=sv&&sv.ex&&sv.ex[key],base=!main&&!alt&&+S.set.accw[e.ak||e.k]>0?+S.set.accw[e.ak||e.k]:0,seed=!main&&!alt&&!base&&!last?e.w0||SEED[e.ak||e.k]||0:0;
-    let prog=0;{const pr=PROG[e.k];if(!main&&!alt&&!base&&pr&&last&&last.sets&&last.sets.length){const t=last.sets[Math.min(pr.n,last.sets.length)-1];if(t&&t.d&&+t.r>=pr.reps&&+t.w>0)prog=+t.w+pr.inc}}
+    let prog=0,pwhy='';{const pr=e.pg||PROG[e.k];if(!main&&!alt&&!base&&pr&&last&&last.sets&&last.sets.length){
+      if(pr.all){const dn=last.sets.filter(t=>t.d);if(dn.length>=e.s&&dn.every(t=>+t.r>=pr.all&&+t.w>0)){prog=Math.min(...dn.map(t=>+t.w))+pr.inc;pwhy=`前回 全セット${pr.all}回 → ＋${fmt(pr.inc)}`}}
+      else{const t=last.sets[Math.min(pr.n,last.sets.length)-1];if(t&&t.d&&+t.r>=pr.reps&&+t.w>0){prog=+t.w+pr.inc;pwhy=`前回${pr.n}セット目${pr.reps}回 → ＋${fmt(pr.inc)}`}}}}
     const rr=typeof e.r==='number'?e.r:(parseInt(e.r,10)||null);
     const sets=se&&Array.isArray(se.sets)?se.sets.map(t=>({w:t.w??null,r:t.r??null,d:!!t.d})):Array.from({length:e.s},(_,j)=>({w:main?(tws?tws[j]:tw):(last?last.w:null),r:main?e.r:rr,d:false}));
     if((base||prog||seed)&&!se)sets.forEach(t=>{t.w=base||prog||seed});
     const feel=main&&!e.test&&se&&+se.feel>=1&&+se.feel<=3?+se.feel:0,skip=!!(se&&se.skip);
-    return{...e,key,main,name,alt,tw,tws,ad,feel,skip,base,seed,prog,last,sets};
+    return{...e,key,main,name,alt,tw,tws,ad,feel,skip,base,seed,prog,pwhy,last,sets};
   });
   /* 予定にない、その日だけ追加した種目（キーは x番号_種目） */
   const xs=sv&&sv.ex?Object.keys(sv.ex).filter(k=>k[0]==='x').sort((a,b)=>parseInt(a.slice(1),10)-parseInt(b.slice(1),10)):[];
@@ -481,7 +483,7 @@ function exHTML(e,id){
   if(e.skip)return `<article class="ex skip" style="--c:${c}"><div class="exh"><div><h3>${e.main?`<span class="tag">${TAG[e.k]}</span>`:''}${esc(e.name)}</h3><p class="sch"><span class="skipb">× 今日はやらない</span>予定 ${esc(String(e.s))}×${esc(String(e.r))}・記録に残ります</p></div></div><div class="exf"><button type="button" data-skip="${e.key}" data-v="0">やる（元に戻す）</button></div></article>`;
   const sch=e.extra?`追加した種目（BIG3の集計には含めません）${bw?'・重量欄は加重分。自重は空欄':''}`:e.alt?`今日の代わりの種目 · 予定 ${e.s}×${e.r}${isMain(e.k)?'（BIG3の集計には含めません）':''}`:e.main?(e.test?`3試技 · 推定1RMの${ATT.join('% / ')}%`:`${e.s}×${e.r} · ${e.pct}%`):`${e.s}×${e.r}${bw?'（重量欄は加重分。自重は空欄）':''}`;
   const big=e.main?(e.test?e.tws[2]:e.tw):null;
-  const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:e.prog?`<div class="tgt sm"><small>目安</small>${esc(fmt(e.prog))}kg<small>前回${PROG[e.k].n}セット目${PROG[e.k].reps}回 → ＋${fmt(PROG[e.k].inc)}</small></div>`:e.seed?`<div class="tgt sm"><small>目安</small>${esc(fmt(e.seed))}kg</div>`:e.base?`<div class="tgt sm"><small>基準</small>${esc(fmt(e.base))}kg${e.last?`<small>前回 ${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</small>`:''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
+  const tgt=big?`<div class="tgt"><b>${fmt(big)}</b><span>kg</span>${e.test?'<small>第3試技</small>':''}</div>`:e.prog?`<div class="tgt sm"><small>目安</small>${esc(fmt(e.prog))}kg<small>${esc(e.pwhy)}</small></div>`:e.seed?`<div class="tgt sm"><small>目安</small>${esc(fmt(e.seed))}kg</div>`:e.base?`<div class="tgt sm"><small>基準</small>${esc(fmt(e.base))}kg${e.last?`<small>前回 ${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</small>`:''}</div>`:(e.last?`<div class="tgt sm"><small>前回</small>${e.last.w?esc(fmt(e.last.w))+'kg':'自重'}×${esc(e.last.r??'')}</div>`:'');
   const pw=e.main?(e.test?e.tws[0]:e.tw):null;
   const rows=e.sets.map((t,i)=>`<li class="set${t.d?' d':''}"><span class="no">${e.test?(['1st','2nd','3rd'][i]||i+1):i+1}</span><input id="w-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" value="${t.w==null?'':esc(t.w)}" placeholder="${bw?'自重':'kg'}" aria-label="${esc(e.name)} ${i+1}セット目の重量"><span class="u">×</span><input id="r-${e.key}-${i}" data-k="${e.key}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" value="${t.r==null?'':esc(t.r)}" placeholder="回" aria-label="${esc(e.name)} ${i+1}セット目の回数"><button class="ck" data-k="${e.key}" data-i="${i}" aria-pressed="${t.d}" aria-label="${esc(e.name)} ${i+1}セット目を完了">${CK}</button></li>`).join('');
   return `<article class="ex${S.flash.has(id+':'+e.key)?' flash':''}" style="--c:${c}"><div class="exh"><div><h3>${e.alt?`${esc(e.name)}<span class="altof">${esc(e.nm||nm(e.k))}の代わり</span>`:''}${e.alt?'':(e.main?`<span class="tag">${TAG[e.k]}</span>`:'')+esc(e.name)}</h3><p class="sch">${esc(sch)}${e.n?`<br>${esc(e.n)}`:''}${CUES[e.k]?`<span class="cue">ポイント：${esc(CUES[e.k])}</span>`:''}${e.ad&&e.ad.w!==e.ad.base?`<span class="adjn">自動調整 ${fmt(e.ad.base)}→${fmt(e.ad.w)}kg：${esc(e.ad.why.join('、'))}</span>`:''}</p></div>${tgt}</div>${pw?loadHTML(pw):''}<div class="set-labels" aria-hidden="true"><span>セット</span><span>重量 (kg)</span><span>回数</span><span>完了</span></div><ol class="sets">${rows}</ol>${e.main&&!e.test?feelHTML(e):''}${S.altOpen===e.key?altPanel(e):''}<div class="exf">${e.extra?(dn===0?`<button type="button" class="skipx" data-xrm="${e.key}" aria-label="${esc(e.name)}を外す">× 外す</button>`:''):`${dn===0?`<button type="button" class="skipx" data-skip="${e.key}" data-v="1" aria-label="${esc(e.name)}は今日やらない">× やらない</button>`:''}<button data-alt-open="${e.key}">${e.alt?'種目を戻す・変える':'種目を変える'}</button>`}<button data-rest="${e.key}" aria-label="${esc(e.name)}の休憩タイマーを開始">休憩 ${mmss(restLen(e.k))}</button><button data-add="${e.key}">＋ セット</button><button data-rm="${e.key}"${e.sets.length<=1?' disabled':''}>− セット</button><span class="cnt">${dn}/${e.sets.length} 完了</span></div></article>`;
@@ -954,7 +956,7 @@ function setAlt(key,name){
     delete ex.alt;ex.n=base;
     if(noneDone){const pe=plan(S.w,S.d).list[+String(key).split('_')[0]];
       if(pe&&isMain(pe.k)&&!pe.test){const tw=tgt(S.w,S.d,pe.k,pe.pct,+pe.r).w;ex.sets.forEach(t=>{t.w=tw;t.r=pe.r})}
-      else{const last=pe&&pe.own?(lastAcc(base,m.id,S.d)||(pe.w0?{w:pe.w0}:lastAcc(base,m.id))):lastAcc(base,m.id);ex.sets.forEach(t=>{t.w=last?last.w:null})}}
+      else{const e=model(S.w,S.d).ex.find(q=>q.key===key),w=e?e.base||e.prog||e.seed||(e.last?e.last.w:null):null;ex.sets.forEach(t=>{t.w=w})}}
   }else{
     ex.alt=name;ex.n=name;
     if(noneDone){const last=lastAcc(name,m.id);ex.sets.forEach(t=>{t.w=last?last.w:null})}
