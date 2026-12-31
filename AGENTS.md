@@ -30,15 +30,15 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - localStorage のキー：`big3:key`（同期コード）、`big3:data`（同期なしモードの保存先）
 - URL の `?k=同期コード` の扱い、`fireDB()`, `localDB()`, `subscribe()`, `write()`, `pushDoc()`, `queue()` の処理
 - バックアップ JSON の形式（`{app, version, exported, docs}`）
-- 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `ios`, `big3`（スクワット・デッド）, `bench`, `back`, `legs`, `arms` 秒、`rv` は移行済みの印）と `minw`（BIG3の最低重量 kg。0で無効）、`accw`（補助種目の基準重量 kg。0なら前回の重量。キーは種目キー、Day C のラットプルダウンは `lat`）。`start` が空のときは、そのサイクルで一番古いセッションの日付を開始日として扱う（`startD()`）。今の週 `curWeek()` は日付ではなく進み具合（3つの Day が完了・終了していない最初の週）で決まり、現在地の週の日付は実際に記録した日から出す（`weekSpan()`）
+- 設定 `settings/main` の `rest`（休憩タイマー：`auto`, `sound`, `ios`, `big3`（スクワット・デッド）, `bench`, `back`, `legs`, `arms` 秒、`rv` は移行済みの印）と `minw`（BIG3の最低重量 kg。0で無効）、`accw`（補助種目の基準重量 kg。0なら前回の重量。キーは種目キー）。`start` が空のときは、そのサイクルで一番古いセッションの日付を開始日として扱う（`startD()`）。今の週 `curWeek()` は日付ではなく進み具合（3つの Day が完了・終了していない最初の週）で決まり、現在地の週の日付は実際に記録した日から出す（`weekSpan()`）
 - iPhone のショートカット名の決まり：`BIG3休憩{分}分{秒}秒`（例 `BIG3休憩3分`）。`iosName()` で作る。変えるとユーザーが作ったショートカットが動かなくなる
 - localStorage の `big3:timer`（休憩タイマーの残り時間）
 - セッションの `closed`（手動で終了した日。`closedAt` は終了した時刻）。カレンダーや次の Day の判定では「完了」と同じ扱い
 - 種目の `ex[キー].alt`（その日だけの代わりの種目名）。`alt` がある記録は BIG3 の推定1RM・使用重量・週のセット数に含めない
-- プログラムの種目は `x(種目キー, セット, 回数, %, メモ)`。`nm`（画面の種目名を変える。例：Day C の懸垂枠＝ラットプルダウン）と `ak`（基準重量のキー）を付けることがある。種目キー `dip` はアシストディップス（重さはアシスト量）
+- プログラムの種目は `x(種目キー, セット, 回数, %, メモ)`。`nm`（画面の種目名を変える。例：W1〜W2 の Day C の懸垂枠＝ラットプルダウン）と `ak`（基準重量のキー）を付けることがある。種目キー `dip` はアシストディップス（重さはアシスト量）
 - 現在地は保存しない。`nowAt(種目, 週)` が、その週までの記録（回数＋きつさから見た余力で推定1RM）と、自動調整後の基準の1RMの高い方を返す。グラフの推定1RM・トータル、記録タブの BIG3 トータルも同じ値。`checkins/*` は以前の手入力の記録で、表示と削除だけ（新しく書かない）
 - 予定にない、その日だけ追加した種目は `ex['x番号_種目キー']`（例 `x1_dip`）に `extra: true` 付きで保存する。BIG3 の集計・自動調整には含めない。種目キーが分からない名前は `other`
-- 補助種目の自動の重量アップ `PROG`・種目ごとの `pg`（`all`：全セットがその回数以上なら次回 +`inc`kg。例：Day B のラットプルダウンは12回、Day C は10回）（例：ライイングエクステンションは3セット目が10回で次回 +2.5kg）。最後のセットが「限界」なら翌週の同じ Day は同じ重量
+- 補助種目の自動の重量アップ `PROG`・種目ごとの `pg`（`all`：全セットがその回数以上なら次回 +`inc`kg。懸垂 `PU()` は同じ Day の前回が全セット10回以上で+2.5kg。`bw` は自重を0kgとして数える印）（例：ライイングエクステンションは3セット目が10回で次回 +2.5kg）。最後のセットが「限界」なら翌週の同じ Day は同じ重量
 - セッションの種目キーは `番号_種目キー`（番号はその Day の並び順）。**プログラムに種目を足すときは必ず最後に足す**（途中に入れると過去の記録とずれる）
 - Day C のデッドリフトはフォーム練習の軽い日なので、「余裕」でも基準の1RMを上げない（`isLight()`）
 - サイクルの途中で種目を外す・入れ替えるときは、消さずに `to`（その週まで）・`from`（その週から）を付ける（`inWk()`）。`own` は前回の重量を同じ Day の記録だけから探す印、`w0` は記録がないときの最初の重量
@@ -53,7 +53,7 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 `calm` `calp` `calt` `caln` `cgrid` `msum` `det` `cdt` `cal-bw` `cdl`
 `n-week` `n-card` `n-lifts` `n-manual` `c-hist`（現在地。記録から自動計算するので入力欄はない）
 `range` `gstats` `g-bw` `g-vol` `voltab` `volacc` `g-tot` `g-1rm` `g-top` `heat` `pbase` `vt` `phases`
-`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-auto` `min-sq` `min-bp` `min-dl` `acw-vp` `acw-lat` `acw-dip` `acw-side` `acw-curl` `acw-ham` `acw-ext` `acw-bul` `acw-rdl` `st-cycle` `setmsg` `nextc` `nextmsg`
+`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-auto` `min-sq` `min-bp` `min-dl` `acw-vp` `acw-dip` `acw-side` `acw-curl` `acw-ham` `acw-ext` `acw-bul` `acw-rdl` `st-cycle` `setmsg` `nextc` `nextmsg`
 `sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
 `rs-big3` `rs-bench` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd` `rs-ios` `ios-n1` `ios-n2`（休憩タイマーの設定。`rs-ios` はiPhoneの時計アプリのタイマーをショートカット経由で開始する設定）
 `rt` `rt-lab` `rt-t` `rt-p` `rt-plus` `rt-end`（休憩タイマーのバー。`body.rt-on` のときに表示）

@@ -176,7 +176,6 @@
     <label class="fl" for="acw-curl">EZバーカール<input id="acw-curl" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-ham">プリーチャーハンマー<input id="acw-ham" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-ext">ライイングエクステンション<input id="acw-ext" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
-    <label class="fl" for="acw-lat">ラットプルダウン<input id="acw-lat" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-dip">アシストディップス<input id="acw-dip" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-vp">懸垂の加重<input id="acw-vp" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-bul">ブルガリアン<input id="acw-bul" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
@@ -256,19 +255,21 @@ const KS=['sq','bp','dl'],DAYS=['A','B','C'];
 const LIFT={sq:'スクワット',bp:'ベンチプレス',dl:'デッドリフト'},TAG={sq:'SQ',bp:'BP',dl:'DL'};
 const ACC={side:'サイドレイズ',curl:'EZバーカール',ham:'プリーチャーハンマーカール',dip:'アシストディップス',ext:'ライイングエクステンション',bul:'ブルガリアンスクワット',rdl:'ルーマニアンデッドリフト'};
 const x=(k,s,r,p,n)=>typeof p==='string'&&p!=='T'?{k,s,r,p:null,n:p}:{k,s,r,p,n};
+/* 懸垂：同じ Day の前回が全セット top 回以上なら次回 +2.5kg（自重は 0kg として数える） */
+const PU=(sets,r,top,n)=>({...x('vp',sets,r,`${n?n+'。':''}全セット${top}回できたら次回+2.5kg（自動）`),own:true,pg:{all:top,inc:2.5,bw:true}});
 const PH=[
 {n:'ボリューム期',rpe:'RPE 7〜8：各セット2〜3回の余力を残す。8〜10レップで量をこなし、フォームを固める。',vol:{sq:'10〜15',bp:'20',dl:'10'},d:{
-A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),x('vp',4,'8-12'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',3,'10-12')],
-B:[x('dl',5,6,[65,67.5,70,72.5]),x('bp',7,6,[65,67.5,70,72.5]),{...x('vp',4,'10-12'),to:3},{...x('vp',4,'10-12','全セット12回できたら次回+2.5kg（自動）。握力が残らなければストラップを使う'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:12,inc:2.5},w0:50,from:4},{...x('bul',3,'10','片脚ずつ'),to:3},x('ext',3,'10-12','3セット目が10回できたら次回+2.5kg（自動）')],
-C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,8,[55,57.5,60,62.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',4,'8-12','全セット10回できたら次回+2.5kg（自動）'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:10,inc:2.5}},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',2,'10-12')]}},
+A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),PU(4,'8-10',10),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',3,'10-12')],
+B:[x('dl',5,6,[65,67.5,70,72.5]),x('bp',7,6,[65,67.5,70,72.5]),PU(4,'8-10',10),{...x('bul',3,'10','片脚ずつ'),to:3},x('ext',3,'10-12','3セット目が10回できたら次回+2.5kg（自動）')],
+C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,8,[55,57.5,60,62.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',4,'8-12'),nm:'ラットプルダウン',to:2},{...PU(4,'8-10',10),from:3},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',2,'10-12')]}},
 {n:'ストレングス期',rpe:'RPE 8：余力1〜2回。重量を上げ、セット数を絞る。',vol:{sq:'10未満',bp:'12',dl:'6'},d:{
-A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),x('vp',4,'6-10','余裕があれば加重'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10'),x('ham',3,'10-12')],
-B:[x('dl',6,4,[72.5,75,77.5,80]),x('bp',4,4,[75,77.5,80,82.5]),x('rdl',3,'8'),x('vp',3,'10'),x('ext',3,'10','3セット目が10回できたら次回+2.5kg（自動）')],
-C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,6,[65,67.5,70,72.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),x('bul',3,'8','片脚ずつ'),{...x('vp',4,'8-12','全セット10回できたら次回+2.5kg（自動）'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:10,inc:2.5}},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}},
+A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),PU(4,'6-10',10),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10'),x('ham',3,'10-12')],
+B:[x('dl',6,4,[72.5,75,77.5,80]),x('bp',4,4,[75,77.5,80,82.5]),x('rdl',3,'8'),PU(3,'8-10',10),x('ext',3,'10','3セット目が10回できたら次回+2.5kg（自動）')],
+C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,6,[65,67.5,70,72.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),x('bul',3,'8','片脚ずつ'),PU(4,'8-10',10),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}},
 {n:'ピーク期',rpe:'RPE 8〜9：5レップ以下で高重量に慣れる。潰れる手前で止める。',vol:{sq:'6',bp:'10',dl:'3'},d:{
-A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),x('vp',3,'6-8'),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',2,'10'),x('ham',2,'10-12')],
-B:[x('dl',3,2,[82.5,85,87.5]),x('bp',3,2,[85,87.5,90]),x('rdl',2,'8','軽め'),x('vp',3,'10'),x('ext',2,'10','3セット目が10回できたら次回+2.5kg（自動）')],
-C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',2,'8','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',3,'8','全セット8回できたら次回+2.5kg（自動）'),nm:'ラットプルダウン',ak:'lat',own:true,pg:{all:8,inc:2.5}},x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}}];
+A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),PU(3,'6-8',8),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',2,'10'),x('ham',2,'10-12')],
+B:[x('dl',3,2,[82.5,85,87.5]),x('bp',3,2,[85,87.5,90]),x('rdl',2,'8','軽め'),PU(3,'8-10',10),x('ext',2,'10','3セット目が10回できたら次回+2.5kg（自動）')],
+C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',2,'8','マシンに表示されるアシストの重さを記録。軽くするほど自力'),PU(3,'6-8',8),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}}];
 const TEST={n:'テスト週',rpe:'調整と1RMテスト。Day A・Bは軽く動かすだけ。テスト日はアップ（バー×10→50%×5→70%×3→80%×1→90%×1）の後に3回試技し、成功した試技だけ✓。',d:{
 A:[x('sq',2,2,[75]),x('bp',3,2,[75]),x('side',2,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')],
 B:[x('dl',2,2,[75]),x('bp',2,1,[85])],
@@ -283,7 +284,7 @@ const LV=[['GO','var(--acc)','予定どおりでOK'],['調整','var(--dl)','少�
 const DEF={tm:{sq:85,bp:65,dl:115},goal:{sq:120,bp:85,dl:145},minw:{sq:0,bp:40,dl:0},accw:{side:3},start:'',cycle:1,pull:'pull',hist:[]};
 const RDEF={auto:true,sound:true,ios:false,big3:210,bench:120,back:120,legs:180,arms:90};
 const PROG={ext:{n:3,reps:10,inc:2.5}};
-const RGS=['big3','bench','back','legs','arms'],AKS=['vp','lat','side','curl','ham','ext','dip','bul','rdl'],SEED={dip:40};
+const RGS=['big3','bench','back','legs','arms'],AKS=['vp','side','curl','ham','ext','dip','bul','rdl'],SEED={dip:40};
 function norm(d){d=d&&typeof d==='object'?d:{};const o={...DEF,...d,tm:{...DEF.tm,...(d.tm||{})},goal:{...DEF.goal,...(d.goal||{})},minw:{...DEF.minw,...(d.minw||{})},accw:{...DEF.accw,...(d.accw||{})},hist:Array.isArray(d.hist)?d.hist.slice():[]};for(const k of KS){o.tm[k]=Number(o.tm[k])||DEF.tm[k];o.goal[k]=Number(o.goal[k])||DEF.goal[k];o.minw[k]=Math.max(0,Number(o.minw[k])||0)}for(const k of AKS)o.accw[k]=Math.max(0,Number(o.accw[k])||0);o.cycle=Math.max(1,parseInt(o.cycle,10)||1);o.pull=o.pull==='lat'?'lat':'pull';if(!parseD(o.start))o.start=DEF.start;const r={...RDEF,...((d.rest&&typeof d.rest==='object')?d.rest:{})};const rv=(d.rest&&+d.rest.rv)||1;if(rv<2&&+r.arms===120)r.arms=90;if(rv<3&&+r.big3===180)r.big3=210;r.rv=3;for(const g of RGS)r[g]=Math.min(600,Math.max(30,parseInt(r[g],10)||RDEF[g]));r.auto=r.auto!==false;r.sound=r.sound!==false;r.ios=r.ios===true;o.rest=r;o.auto=o.auto!==false;return o}
 const S={inflight:0,waitSince:0,lastSync:0,syncNote:'',err:'',persist:null,synced:false,stale:false,mode:'',set:norm({}),sess:{},chk:{},wt:{},w:1,d:'A',view:'log',follow:true,db:null,ro:false,picked:false,gotS:false,gotX:false,gotC:false,gotW:false,flash:new Set(),pend:false,arm:false,cdirty:false,delArm:null,range:'all',condOpen:{},calM:{y:new Date().getFullYear(),m:new Date().getMonth()},calSel:todayStr()};
 const local={},timers={},wq={},mine=new Set(),wtT={};
@@ -412,7 +413,7 @@ function model(w,d){
     if(main){if(e.test){const b=est(e.k);tws=ATT.map(a=>rnd(b*a/100))}else{ad=tgt(w,d,e.k,e.pct,+e.r);tw=ad.w}}
     const last=main?null:e.own&&!alt?(lastAcc(name,id,d)||(e.w0?null:lastAcc(name,id))):lastAcc(name,id),se=sv&&sv.ex&&sv.ex[key],base=!main&&!alt&&+S.set.accw[e.ak||e.k]>0?+S.set.accw[e.ak||e.k]:0,seed=!main&&!alt&&!base&&!last?e.w0||SEED[e.ak||e.k]||0:0;
     let prog=0,pwhy='';{const pr=e.pg||PROG[e.k];if(!main&&!alt&&!base&&pr&&last&&last.sets&&last.sets.length){
-      if(pr.all){const dn=last.sets.filter(t=>t.d);if(dn.length>=e.s&&dn.every(t=>+t.r>=pr.all&&+t.w>0)){prog=Math.min(...dn.map(t=>+t.w))+pr.inc;pwhy=`前回 全セット${pr.all}回 → ＋${fmt(pr.inc)}`}}
+      if(pr.all){const dn=last.sets.filter(t=>t.d);if(dn.length>=e.s&&dn.every(t=>+t.r>=pr.all&&(+t.w>0||pr.bw))){prog=Math.min(...dn.map(t=>+t.w||0))+pr.inc;pwhy=`前回 全セット${pr.all}回 → ＋${fmt(pr.inc)}`}}
       else{const t=last.sets[Math.min(pr.n,last.sets.length)-1];if(t&&t.d&&+t.r>=pr.reps&&+t.w>0){prog=+t.w+pr.inc;pwhy=`前回${pr.n}セット目${pr.reps}回 → ＋${fmt(pr.inc)}`}}}}
     const rr=typeof e.r==='number'?e.r:(parseInt(e.r,10)||null);
     const sets=se&&Array.isArray(se.sets)?se.sets.map(t=>({w:t.w??null,r:t.r??null,d:!!t.d})):Array.from({length:e.s},(_,j)=>({w:main?(tws?tws[j]:tw):(last?last.w:null),r:main?e.r:rr,d:false}));
