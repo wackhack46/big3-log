@@ -39,6 +39,8 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 - 現在地は保存しない。`nowAt(種目, 週)` が、その週までの記録（回数＋きつさから見た余力で推定1RM）と、自動調整後の基準の1RMの高い方を返す。グラフの推定1RM・トータル、記録タブの BIG3 トータルも同じ値。`checkins/*` は以前の手入力の記録で、表示と削除だけ（新しく書かない）
 - 予定にない、その日だけ追加した種目は `ex['x番号_種目キー']`（例 `x1_dip`）に `extra: true` 付きで保存する。BIG3 の集計・自動調整には含めない。種目キーが分からない名前は `other`
 - 補助種目の自動の重量アップ `PROG`（例：ライイングエクステンションは3セット目が10回で次回 +2.5kg）。最後のセットが「限界」なら翌週の同じ Day は同じ重量
+- セッションの種目キーは `番号_種目キー`（番号はその Day の並び順）。**プログラムに種目を足すときは必ず最後に足す**（途中に入れると過去の記録とずれる）
+- 週ごとのボリュームは `volWeeks()` が毎回記録から計算する（重量×回数。懸垂・ディップスは回数）。グラフの数字の吹き出しは `showTip()` / `.tip` / `.fig .xh`。`.fig` の中に `svg` を1つだけ置く形を保つ
 - 種目の `ex[キー].skip`（その日やらなかった種目。true のとき。セットが1つも完了していないときだけ付けられる）。完了の判定ではやらなかった BIG3 は除いて数える
 - 種目の `ex[キー].feel`（BIG3の最後のセットのきつさ。1=余裕・2=ちょうど・3=限界）と、設定の `auto`（記録からの自動調整。false でオフ）。翌週の目標重量は保存せず、毎回記録から計算する（`adj()` / `tgt()`）
 - `sw.js` の動き。**ファイルを追加・改名したら `sw.js` の `CORE` を直し、`V` の番号を1つ上げる**（例 `big3-v1` → `big3-v2`）
@@ -48,8 +50,8 @@ CSS を `styles.css` に分けるのは可。JavaScript は `index.html` の中�
 `tot` `goal` `rest` `stk` `lifts` `bwline` `fatigue` `vtitle` `vol` `recent`
 `calm` `calp` `calt` `caln` `cgrid` `msum` `det` `cdt` `cal-bw` `cdl`
 `n-week` `n-card` `n-lifts` `n-manual` `c-hist`（現在地。記録から自動計算するので入力欄はない）
-`range` `gstats` `g-bw` `g-tot` `g-1rm` `g-top` `heat` `pbase` `vt` `phases`
-`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-auto` `min-sq` `min-bp` `min-dl` `acw-vp` `acw-lat` `acw-dip` `acw-side` `acw-curl` `acw-ext` `acw-bul` `acw-rdl` `st-cycle` `setmsg` `nextc` `nextmsg`
+`range` `gstats` `g-bw` `g-vol` `voltab` `volacc` `g-tot` `g-1rm` `g-top` `heat` `pbase` `vt` `phases`
+`setf` `tm-sq` `tm-bp` `tm-dl` `goal-sq` `goal-bp` `goal-dl` `st-start` `st-pull` `st-auto` `min-sq` `min-bp` `min-dl` `acw-vp` `acw-lat` `acw-dip` `acw-side` `acw-curl` `acw-ham` `acw-ext` `acw-bul` `acw-rdl` `st-cycle` `setmsg` `nextc` `nextmsg`
 `sy-mode` `sy-sync` `qr` `sy-link` `sy-copy` `sy-msg` `sy-key` `sy-set` `bk-out` `bk-in` `bk-msg`
 `rs-big3` `rs-bench` `rs-back` `rs-legs` `rs-arms` `rs-auto` `rs-snd` `rs-ios` `ios-n1` `ios-n2`（休憩タイマーの設定。`rs-ios` はiPhoneの時計アプリのタイマーをショートカット経由で開始する設定）
 `rt` `rt-lab` `rt-t` `rt-p` `rt-plus` `rt-end`（休憩タイマーのバー。`body.rt-on` のときに表示）

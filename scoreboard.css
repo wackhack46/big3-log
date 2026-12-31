@@ -704,3 +704,23 @@ body.rt-on .main { padding-bottom: calc(var(--bottom) + 154px); }
 /* セッションの終わりのボタン（種目を加える・このセッションを終える）— 機能追加: Claude */
 .sesbtns { display: flex; gap: 8px; flex-wrap: wrap; }
 .xaddp { margin-top: -8px; margin-bottom: 20px; }
+
+/* グラフの数字の吹き出し・週ごとのボリューム — 機能追加: Claude。見た目は自由に整えてOK */
+.fig { touch-action: pan-y; cursor: crosshair; }
+.fig circle.open { stroke-width: 2.5px; }
+.fig .xh { pointer-events: none; }
+.tip { position: absolute; z-index: 2; max-width: 100%; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); box-shadow: 0 4px 16px rgb(0 0 0 / .18); font-size: 13px; line-height: 1.5; pointer-events: none; }
+.tip p { margin: 0; white-space: nowrap; }
+.tip .th { color: var(--mute); }
+.tip .tf { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--line); }
+.tip .tr { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.tip .tr i { width: 12px; height: 3px; border-radius: 2px; align-self: center; flex: none; }
+.tip .tr span { color: var(--mute); min-width: 1.9em; }
+.tip .tr b { font-size: 16px; }
+.tip .tr small { font-size: 12px; }
+.voltb { margin-top: 12px; }
+.voltb th { text-align: left; font-weight: 400; white-space: nowrap; }
+.voltb tbody th { position: sticky; left: 0; background: var(--card); padding-right: 12px; }
+.voltb th i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.voltb .n { text-align: right; white-space: nowrap; font-weight: 700; }
+.voltb .n small { display: block; font-weight: 400; font-size: 12px; }

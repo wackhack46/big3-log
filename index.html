@@ -111,6 +111,7 @@
 <div class="ghead"><h2 class="vh" style="margin:0">グラフ</h2><div class="seg" id="range"><button data-r="m1">1か月</button><button data-r="m3">3か月</button><button data-r="all">全期間</button></div></div>
 <div class="stats" id="gstats"></div>
 <div class="pcard"><h2>朝の体重</h2><div class="fig sm" id="f-bw"><svg id="g-bw" role="img" aria-label="朝の体重の推移"></svg></div></div>
+<div class="pcard"><h2>週ごとのボリューム</h2><p class="small mute" style="margin:0 0 6px">重量×回数の合計（kg）。✓したセットだけを数えます。</p><div class="fig" id="f-vol"><svg id="g-vol" role="img" aria-label="種目別の週ごとのボリュームの推移"></svg></div><div id="voltab"></div></div>
 <div class="pcard"><h2>BIG3トータル（推定1RM）</h2><div class="fig sm" id="f-tot"><svg id="g-tot" role="img" aria-label="BIG3トータルの推移"></svg></div><p class="small mute" style="margin:6px 0 0">現在地の記録から。記録のない種目は直前の値で合計。点線は目標。</p></div>
 <div class="pcard"><h2>種目別の推定1RM</h2><div class="fig" id="f-1rm"><svg id="g-1rm" role="img" aria-label="種目別の推定1RMの推移"></svg></div><p class="small mute" style="margin:6px 0 0">点線は各種目の目標。</p></div>
 <div class="pcard"><h2>コンディション</h2><div class="scroll" id="heat"></div><p class="small mute" style="margin:6px 0 0">色が濃いほど疲労・筋肉痛が強い（睡眠は短いほど濃い）。数字は記録した値。</p></div>
@@ -173,6 +174,7 @@
     <p class="small mute" style="grid-column:1/-1;margin:0">入れた重量が毎回の初期値になります。空欄の種目は前回の重量から始まります。</p>
     <label class="fl" for="acw-side">サイドレイズ<input id="acw-side" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-curl">EZバーカール<input id="acw-curl" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
+    <label class="fl" for="acw-ham">プリーチャーハンマー<input id="acw-ham" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-ext">ライイングエクステンション<input id="acw-ext" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-lat">ラットプルダウン<input id="acw-lat" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
     <label class="fl" for="acw-dip">アシストディップス<input id="acw-dip" inputmode="decimal" placeholder="前回" autocomplete="off"></label>
@@ -252,19 +254,19 @@ const num=v=>{const s=String(v??'').trim().replace(',','.');if(s==='')return nul
 const tkey=s=>(s.date||'')+String(s.ts||0).padStart(15,'0');
 const KS=['sq','bp','dl'],DAYS=['A','B','C'];
 const LIFT={sq:'スクワット',bp:'ベンチプレス',dl:'デッドリフト'},TAG={sq:'SQ',bp:'BP',dl:'DL'};
-const ACC={side:'サイドレイズ',curl:'EZバーカール',dip:'アシストディップス',ext:'ライイングエクステンション',bul:'ブルガリアンスクワット',rdl:'ルーマニアンデッドリフト'};
+const ACC={side:'サイドレイズ',curl:'EZバーカール',ham:'プリーチャーハンマーカール',dip:'アシストディップス',ext:'ライイングエクステンション',bul:'ブルガリアンスクワット',rdl:'ルーマニアンデッドリフト'};
 const x=(k,s,r,p,n)=>typeof p==='string'&&p!=='T'?{k,s,r,p:null,n:p}:{k,s,r,p,n};
 const PH=[
 {n:'ボリューム期',rpe:'RPE 7〜8：各セット2〜3回の余力を残す。8〜10レップで量をこなし、フォームを固める。',vol:{sq:'10〜15',bp:'20',dl:'10'},d:{
-A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),x('vp',4,'8-12'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12')],
+A:[x('sq',6,8,[62.5,65,67.5,70]),x('bp',7,8,[60,62.5,65,67.5]),x('vp',4,'8-12'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',3,'10-12')],
 B:[x('dl',5,6,[65,67.5,70,72.5]),x('bp',7,6,[65,67.5,70,72.5]),x('vp',4,'10-12'),x('bul',3,'10','片脚ずつ'),x('ext',3,'10-12','3セット目が10回できたら次回+2.5kg（自動）')],
-C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,8,[55,57.5,60,62.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',4,'8-12'),nm:'ラットプルダウン',ak:'lat'},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12')]}},
+C:[x('sq',6,8,[57.5,60,62.5,65]),x('bp',6,8,[55,57.5,60,62.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dl',5,3,[60,62.5,65,67.5],'フォーム練習。床から速く引く'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',4,'8-12'),nm:'ラットプルダウン',ak:'lat'},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10-12'),x('ham',2,'10-12')]}},
 {n:'ストレングス期',rpe:'RPE 8：余力1〜2回。重量を上げ、セット数を絞る。',vol:{sq:'10未満',bp:'12',dl:'6'},d:{
-A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),x('vp',4,'6-10','余裕があれば加重'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10')],
+A:[x('sq',5,5,[72.5,75,77.5,80]),x('bp',4,5,[72.5,75,77.5,80]),x('vp',4,'6-10','余裕があれば加重'),x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',3,'10'),x('ham',3,'10-12')],
 B:[x('dl',6,4,[72.5,75,77.5,80]),x('bp',4,4,[75,77.5,80,82.5]),x('rdl',3,'8'),x('vp',3,'10'),x('ext',3,'10','3セット目が10回できたら次回+2.5kg（自動）')],
 C:[x('sq',4,5,[67.5,70,72.5,75]),x('bp',4,6,[65,67.5,70,72.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',3,'8-10','マシンに表示されるアシストの重さを記録。軽くするほど自力'),x('bul',3,'8','片脚ずつ'),{...x('vp',4,'8-12'),nm:'ラットプルダウン',ak:'lat'},x('side',4,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}},
 {n:'ピーク期',rpe:'RPE 8〜9：5レップ以下で高重量に慣れる。潰れる手前で止める。',vol:{sq:'6',bp:'10',dl:'3'},d:{
-A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),x('vp',3,'6-8'),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',2,'10')],
+A:[x('sq',3,3,[80,82.5,85]),x('bp',4,3,[80,82.5,85]),x('vp',3,'6-8'),x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる'),x('curl',2,'10'),x('ham',2,'10-12')],
 B:[x('dl',3,2,[82.5,85,87.5]),x('bp',3,2,[85,87.5,90]),x('rdl',2,'8','軽め'),x('vp',3,'10'),x('ext',2,'10','3セット目が10回できたら次回+2.5kg（自動）')],
 C:[x('sq',3,2,[85,87.5,90]),x('bp',3,5,[72.5,75,77.5],'ボトム（胸）で1秒止めてから押す＝止めベンチ'),x('dip',2,'8','マシンに表示されるアシストの重さを記録。軽くするほど自力'),{...x('vp',3,'8'),nm:'ラットプルダウン',ak:'lat'},x('side',3,'15-20','肩をすくめず肘から真横へ、肩の高さまで。重いと僧帽筋に逃げる')]}}];
 const TEST={n:'テスト週',rpe:'調整と1RMテスト。Day A・Bは軽く動かすだけ。テスト日はアップ（バー×10→50%×5→70%×3→80%×1→90%×1）の後に3回試技し、成功した試技だけ✓。',d:{
@@ -281,7 +283,7 @@ const LV=[['GO','var(--acc)','予定どおりでOK'],['調整','var(--dl)','少�
 const DEF={tm:{sq:85,bp:65,dl:115},goal:{sq:120,bp:85,dl:145},minw:{sq:0,bp:40,dl:0},accw:{side:3},start:'',cycle:1,pull:'pull',hist:[]};
 const RDEF={auto:true,sound:true,ios:false,big3:210,bench:120,back:120,legs:180,arms:90};
 const PROG={ext:{n:3,reps:10,inc:2.5}};
-const RGS=['big3','bench','back','legs','arms'],AKS=['vp','lat','side','curl','ext','dip','bul','rdl'],SEED={dip:40};
+const RGS=['big3','bench','back','legs','arms'],AKS=['vp','lat','side','curl','ham','ext','dip','bul','rdl'],SEED={dip:40};
 function norm(d){d=d&&typeof d==='object'?d:{};const o={...DEF,...d,tm:{...DEF.tm,...(d.tm||{})},goal:{...DEF.goal,...(d.goal||{})},minw:{...DEF.minw,...(d.minw||{})},accw:{...DEF.accw,...(d.accw||{})},hist:Array.isArray(d.hist)?d.hist.slice():[]};for(const k of KS){o.tm[k]=Number(o.tm[k])||DEF.tm[k];o.goal[k]=Number(o.goal[k])||DEF.goal[k];o.minw[k]=Math.max(0,Number(o.minw[k])||0)}for(const k of AKS)o.accw[k]=Math.max(0,Number(o.accw[k])||0);o.cycle=Math.max(1,parseInt(o.cycle,10)||1);o.pull=o.pull==='lat'?'lat':'pull';if(!parseD(o.start))o.start=DEF.start;const r={...RDEF,...((d.rest&&typeof d.rest==='object')?d.rest:{})};const rv=(d.rest&&+d.rest.rv)||1;if(rv<2&&+r.arms===120)r.arms=90;if(rv<3&&+r.big3===180)r.big3=210;r.rv=3;for(const g of RGS)r[g]=Math.min(600,Math.max(30,parseInt(r[g],10)||RDEF[g]));r.auto=r.auto!==false;r.sound=r.sound!==false;r.ios=r.ios===true;o.rest=r;o.auto=o.auto!==false;return o}
 const S={inflight:0,waitSince:0,lastSync:0,syncNote:'',err:'',persist:null,synced:false,stale:false,mode:'',set:norm({}),sess:{},chk:{},wt:{},w:1,d:'A',view:'log',follow:true,db:null,ro:false,picked:false,gotS:false,gotX:false,gotC:false,gotW:false,flash:new Set(),pend:false,arm:false,cdirty:false,delArm:null,range:'all',condOpen:{},calM:{y:new Date().getFullYear(),m:new Date().getMonth()},calSel:todayStr()};
 const local={},timers={},wq={},mine=new Set(),wtT={};
@@ -379,8 +381,8 @@ const nowTot=w=>KS.reduce((a,k)=>a+nowAt(k,w).v,0);
 const nowEst=k=>nowAt(k,nowWeeks()).v;
 const r05=v=>Math.round(v*2)/2;
 function bwUpTo(date){const l=wtList().filter(x=>x.date<=date);return l.length?l[l.length-1]:null}
-function nowSeries(){const o={tot:[],sq:[],bp:[],dl:[]},st=parseD(startD()).getTime();o.tot.push({t:st,v:KS.reduce((a,k)=>a+S.set.tm[k],0)});for(const k of KS)o[k].push({t:st,v:S.set.tm[k]});
-  const A=all(),c=S.set.cycle;for(let w=1;w<=12;w++){if(!weekHas(w))continue;let last='';for(const d of DAYS){const s=A[sid(c,w,d)];if(anyDone(s)&&parseD(s.date)&&s.date>last)last=s.date}const t=parseD(last).getTime();let tot=0;for(const k of KS){const v=r05(nowAt(k,w).v);tot+=v;o[k].push({t,v})}o.tot.push({t,v:tot})}
+function nowSeries(){const o={tot:[],sq:[],bp:[],dl:[]},st=parseD(startD()).getTime();o.tot.push({t:st,v:KS.reduce((a,k)=>a+S.set.tm[k],0),w:0});for(const k of KS)o[k].push({t:st,v:S.set.tm[k],w:0});
+  const A=all(),c=S.set.cycle;for(let w=1;w<=12;w++){if(!weekHas(w))continue;let last='';for(const d of DAYS){const s=A[sid(c,w,d)];if(anyDone(s)&&parseD(s.date)&&s.date>last)last=s.date}const t=parseD(last).getTime();let tot=0;for(const k of KS){const v=r05(nowAt(k,w).v);tot+=v;o[k].push({t,v,w})}o.tot.push({t,v:tot,w})}
   for(const k of ['tot',...KS])o[k].sort((a,b)=>a.t-b.t);return o}
 function lastAcc(name,excl){let best=null;const nk=nmKey(name);for(const [id,s] of Object.entries(all())){if(id===excl||!s||!s.ex)continue;for(const e of Object.values(s.ex)){if(nmKey(e.n)!==nk)continue;const dn=(e.sets||[]).filter(t=>t.d);if(!dn.length)continue;const key=tkey(s);if(!best||key>best.key){const t=dn[dn.length-1];best={key,w:t.w,r:t.r,sets:e.sets||[]}}}}return best}
 function startD(){if(parseD(S.set.start))return S.set.start;let m='';for(const s of Object.values(all()))if(s&&s.cycle===S.set.cycle&&validS(s)&&parseD(s.date)&&(!m||s.date<m))m=s.date;return m||todayStr()}
@@ -563,31 +565,95 @@ const inRange=t=>{const n={m1:30,m3:90}[S.range];return !n||t>=Date.now()-n*864e
 function niceStep(span){for(const s of [0.5,1,2,5,10,20,25,50,100])if(span/s<=6)return s;return 200}
 function lineChart(svg,ser,o){
   if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  ser=ser.map(s=>({...s,pts:s.pts.filter(p=>inRange(p.t))}));
+  const cat=o.cat,F=o.f||fmt;svg.__c=null;if(!cat)ser=ser.map(s=>({...s,pts:s.pts.filter(p=>inRange(p.t))}));
   const pts=ser.flatMap(s=>s.pts);
-  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">${esc(o.empty)}</text>`;return}
+  if(!pts.length){hideTip(svg);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">${esc(o.empty)}</text>`;return}
   const D=864e5,m={l:42,r:W<520?62:84,t:14,b:26},goals=o.goals||[];
-  let t0=Math.min(...pts.map(p=>p.t)),t1=Math.max(...pts.map(p=>p.t));if(t1-t0<7*D){const c=(t0+t1)/2;t0=c-3.5*D;t1=c+3.5*D}
-  const vals=pts.map(p=>p.v).concat(goals.map(g=>g.v));let lo=Math.min(...vals),hi=Math.max(...vals);const span=Math.max(hi-lo,o.minSpan||10),step=niceStep(span*1.25);
-  let v0=Math.max(0,Math.floor((lo-span*.12)/step)*step),v1=Math.ceil((hi+span*.12)/step)*step;if(v1<=v0)v1=v0+step;
+  let t0=Math.min(...pts.map(p=>p.t)),t1=Math.max(...pts.map(p=>p.t));if(cat){t0=.7;t1=cat+.3}else if(t1-t0<7*D){const c=(t0+t1)/2;t0=c-3.5*D;t1=c+3.5*D}
+  const vals=pts.map(p=>p.v).concat(goals.map(g=>g.v));let lo=Math.min(...vals),hi=Math.max(...vals);const span=Math.max(hi-lo,o.minSpan||10),step=o.zero?(m=>{const e=10**Math.floor(Math.log10(m)),q=m/e;return (q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*e})(hi*1.1/5):niceStep(span*1.25);
+  let v0=o.zero?0:Math.max(0,Math.floor((lo-span*.12)/step)*step),v1=Math.ceil((hi+span*.12)/step)*step;if(v1<=v0)v1=v0+step;
   const X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r),Y=v=>H-m.b-(v-v0)/(v1-v0)*(H-m.t-m.b),lbl=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
   let g='';
-  for(let v=v0;v<=v1+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${m.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(v)}</text>`;
-  g+=`<text x="${m.l}" y="${H-6}" font-size="12" fill="var(--mute)">${lbl(t0)}</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${lbl(t1)}</text>`;
+  for(let v=v0;v<=v1+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${m.l-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mute)">${F(v)}</text>`;
+  if(cat)for(let i=1;i<=cat;i++)g+=`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">W${i}</text>`;
+  else g+=`<text x="${m.l}" y="${H-6}" font-size="12" fill="var(--mute)">${lbl(t0)}</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">${lbl(t1)}</text>`;
   for(const gl of goals)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(gl.v).toFixed(1)}" y2="${Y(gl.v).toFixed(1)}" stroke="${gl.c}" stroke-dasharray="5 5" stroke-width="1.5" opacity=".8"/><text x="${m.l+6}" y="${(Y(gl.v)-5).toFixed(1)}" font-size="12" fill="${gl.c}">目標 ${esc(gl.label)}</text>`;
   const labs=[];
-  for(const s of ser){const a=s.pts;if(!a.length)continue;const r=a.length>40?2:3.5;g+=`<path d="${a.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round"/>`+a.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${r}" fill="${s.c}"/>`).join('');const l=a[a.length-1];labs.push({c:s.c,y:Y(l.v)+4,t:`${s.label?s.label+' ':''}${fmt(l.v)}`})}
+  for(const s of ser){const a=s.pts;if(!a.length)continue;const r=a.length>40?2:3.5;g+=`<path d="${a.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round"/>`+a.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${r}" ${p.open?`class="open" fill="var(--card)" style="stroke:${s.c}"`:`fill="${s.c}"`}/>`).join('');const l=a[a.length-1];labs.push({c:s.c,y:Y(l.v)+4,t:`${s.label?s.label+' ':''}${F(l.v)}`})}
   labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
   for(const l of labs)g+=`<text x="${W-m.r+8}" y="${l.y.toFixed(1)}" font-size="13" font-weight="700" fill="${l.c}">${esc(l.t)}</text>`;
   svg.innerHTML=g;
+  const by=new Map();for(const s of ser)for(const p of s.pts){if(!by.has(p.t))by.set(p.t,[]);by.get(p.t).push({c:s.c,label:s.label,y:Y(p.v),p})}
+  svg.__c={W,H,m,o,F,xs:[...by].sort((a,b)=>a[0]-b[0]).map(([t,it])=>({t,x:X(t),it}))};
+  svg.setAttribute('tabindex','0');if(svg.__sel!=null)showTip(svg,svg.__c.xs.findIndex(q=>q.t===svg.__sel));
 }
-function series(){const o={sq:{},bp:{},dl:{}};for(const s of Object.values(all())){const d=parseD(s&&s.date);if(!d||!s.ex)continue;const t=d.getTime();for(const e of Object.values(s.ex)){if(!isMain(e.k)||e.alt)continue;for(const q of e.sets||[])if(q.d&&+q.w>0)o[e.k][t]=Math.max(o[e.k][t]||0,+q.w)}}const r={};for(const k of KS)r[k]=Object.entries(o[k]).map(([t,v])=>({t:+t,v})).sort((a,b)=>a.t-b.t);return r}
+/* グラフの点をタッチ（マウスは重ねる・キーボードは左右キー）すると、その時点の数字を出す */
+function hideTip(svg){svg.__sel=null;const f=svg.parentElement,t=f&&f.querySelector('.tip'),g=svg.querySelector('.xh');if(t)t.remove();if(g)g.remove()}
+function showTip(svg,i){
+  const c=svg.__c,q=c&&c.xs[i];hideTipDom(svg);if(!q){svg.__sel=null;return}svg.__sel=q.t;
+  const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('class','xh');
+  const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);g.appendChild(e)};
+  mk('line',{x1:q.x,x2:q.x,y1:c.m.t,y2:c.H-c.m.b,stroke:'var(--mute)','stroke-width':1});for(const z of q.it)mk('circle',{cx:q.x,cy:z.y,r:5.5,fill:z.c});svg.appendChild(g);
+  const d=c.o.tip?c.o.tip(q.t,q.it):{h:fmtD(ymd(new Date(q.t))),rows:q.it.map(z=>({c:z.c,k:z.label,v:c.F(z.p.v)+'kg'}))};
+  const el=document.createElement('div');el.className='tip';el.setAttribute('role','status');
+  const add=(par,tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;par.appendChild(e);return e};
+  add(el,'p','th',d.h);for(const r of d.rows){const w=add(el,'div','tr');const key=add(w,'i');key.style.background=r.c||'transparent';if(r.k)add(w,'span','',r.k);add(w,'b','',r.v);if(r.s)add(w,'small','',r.s)}if(d.f)add(el,'p','tf',d.f);
+  svg.parentElement.appendChild(el);
+  const w=el.offsetWidth,left=q.x+12+w<=c.W?q.x+12:q.x-12-w>=0?q.x-12-w:Math.max(0,Math.min(c.W-w,q.x-w/2));if(c.W>=520){el.style.left=left+'px';el.style.top=c.m.t+'px';return}
+  /* スマホ：指と点を隠さないよう、グラフの上（入らなければ下）に出す */
+  const f=svg.parentElement.getBoundingClientRect(),hd=document.querySelector('header'),hb=hd?hd.getBoundingClientRect().bottom:0,h=el.offsetHeight;
+  el.style.left=Math.max(0,Math.min(c.W-w,q.x-w/2))+'px';el.style.top=(f.top-h-4>=Math.max(0,hb)?-h-4:c.H+4)+'px';
+}
+function hideTipDom(svg){const f=svg.parentElement,t=f.querySelector('.tip'),g=svg.querySelector('.xh');if(t)t.remove();if(g)g.remove()}
+function nearTip(svg,ev){const c=svg.__c;if(!c)return;const x=ev.clientX-svg.getBoundingClientRect().left;let b=0;c.xs.forEach((q,i)=>{if(Math.abs(q.x-x)<Math.abs(c.xs[b].x-x))b=i});if(svg.__sel!==c.xs[b].t)showTip(svg,b)}
+function bindTips(){
+  for(const f of document.querySelectorAll('.fig')){const svg=f.querySelector('svg');
+    f.addEventListener('click',ev=>{for(const o of document.querySelectorAll('.fig svg'))if(o!==svg)hideTip(o);nearTip(svg,ev)});
+    f.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'||ev.buttons)nearTip(svg,ev)});
+    f.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hideTip(svg)});
+    svg.addEventListener('keydown',ev=>{const c=svg.__c;if(!c)return;const i=c.xs.findIndex(q=>q.t===svg.__sel);if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();showTip(svg,i<0?c.xs.length-1:Math.max(0,Math.min(c.xs.length-1,i+(ev.key==='ArrowRight'?1:-1))))}else if(ev.key==='Escape')hideTip(svg)});
+    svg.addEventListener('mousedown',ev=>ev.preventDefault());
+    svg.addEventListener('blur',()=>hideTip(svg))}
+  document.addEventListener('click',ev=>{if(!ev.target.closest('.fig'))for(const o of document.querySelectorAll('.fig svg'))hideTip(o)});
+}
+/* 週ごとのボリューム（重量×回数）。BIG3 は代わりの種目・やらなかった種目を除く。自重・アシストの種目は重量が負荷を表さないので回数で数える */
+const kgs=v=>Math.round(v).toLocaleString('ja-JP');
+function volWeeks(){
+  const A=all(),c=S.set.cycle,out=[];
+  for(let w=1;w<=12;w++){if(!weekHas(w))continue;
+    const r={w,end:weekSpan(w).b,done:DAYS.every(d=>complete(A[sid(c,w,d)])),big:{},acc:new Map()};for(const k of KS)r.big[k]={kg:0,n:0,reps:0,plan:0,pn:0};
+    for(const d of DAYS){for(const e of plan(w,d).list)if(isMain(e.k)&&!e.test){const b=r.big[e.k];b.plan+=e.s*+e.r*tgt(w,d,e.k,e.pct,+e.r).w;b.pn+=e.s}
+      const s=A[sid(c,w,d)];if(!s||!s.ex)continue;
+      for(const [key,e] of Object.entries(s.ex)){if(e.skip)continue;const dn=(e.sets||[]).filter(t=>t.d&&+t.r>0);if(!dn.length)continue;
+        const kg=dn.reduce((a,t)=>a+(+t.w||0)*+t.r,0),reps=dn.reduce((a,t)=>a+ +t.r,0);
+        if(isMain(e.k)&&!e.alt&&key[0]!=='x'){const b=r.big[e.k];b.kg+=kg;b.n+=dn.length;b.reps+=reps;continue}
+        const name=String(e.alt||e.n||nm(e.k)),id=nmKey(name),bw=/懸垂|ディップス|自重|アシスト/.test(name)||!dn.every(t=>+t.w>0),q=r.acc.get(id)||{name,kg:0,reps:0,n:0,bw:false};q.kg+=kg;q.reps+=reps;q.n+=dn.length;q.bw=q.bw||bw;r.acc.set(id,q)}}
+    out.push(r)}
+  return out}
+const pct=(a,b)=>b>0?`${a>=b?'＋':'−'}${Math.abs(Math.round((a/b-1)*100))}%`:'';
+function renderVol(){
+  const V=volWeeks(),R=V.filter(r=>inRange(parseD(r.end).getTime())),prev=w=>V.find(r=>r.w===w-1);
+  lineChart($('#g-vol'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:R.map(r=>({t:r.w,v:r.big[k].kg,open:!r.done}))})),{cat:Math.max(4,...R.map(r=>r.w)),zero:true,f:kgs,minSpan:1000,empty:'記録タブでセットを✓すると表示されます',
+    tip:w=>{const r=V.find(q=>q.w===w),p=prev(w);return{h:`W${w}・${plan(w,'A').ph.n}${r.done?'':'（途中）'}`,rows:KS.map(k=>({c:`var(--${k})`,k:TAG[k],v:kgs(r.big[k].kg)+'kg',s:`${r.big[k].n}${r.big[k].pn?'/'+r.big[k].pn:''}セット${p&&pct(r.big[k].kg,p.big[k].kg)?`・前週比${pct(r.big[k].kg,p.big[k].kg)}`:''}`})),f:`BIG3合計 ${kgs(KS.reduce((a,k)=>a+r.big[k].kg,0))}kg`}}});
+  const el=$('#voltab');if(!R.length){el.innerHTML='';return}
+  const names=new Map();for(const r of R)for(const [id,q] of r.acc)if(!names.has(id))names.set(id,q.name);
+  const cell=(v,sub,d)=>`<td class="n">${v}<small>${sub}</small>${d?`<small>${d}</small>`:''}</td>`;
+  const big=KS.map(k=>`<tr><th><i style="background:var(--${k})"></i>${LIFT[k]}</th>${R.map(r=>{const b=r.big[k],p=prev(r.w),q=p?pct(b.kg,p.big[k].kg):'';return b.n?cell(kgs(b.kg),`${b.n}${b.pn?'/'+b.pn:''}セット`,q?'前週比'+q:''):cell('—',b.pn?`0/${b.pn}セット`:'')}).join('')}</tr>`).join('');
+  const acc=[...names].map(([id,n])=>{const bw=R.some(r=>r.acc.get(id)&&r.acc.get(id).bw);return `<tr><th>${esc(n)}</th>${R.map(r=>{const q=r.acc.get(id);return q?cell(bw?`${q.reps}回`:kgs(q.kg),`${q.n}セット`):cell('—','')}).join('')}</tr>`}).join('');
+  const head=`<thead><tr><th>種目</th>${R.map(r=>`<th class="n">W${r.w}${r.done?'':'<small>途中</small>'}</th>`).join('')}</tr></thead>`;
+  el.innerHTML=`<div class="scroll"><table class="voltb">${head}<tbody>${big}</tbody></table></div><p class="small mute" style="margin:6px 0 0">「12/12セット」は、やったセット数/予定のセット数。休んだ種目がある週は、その分だけ少なく出ます。${R.some(r=>!r.done)?'白抜きの点は途中の週です。':''}</p>${acc?`<details class="small"${S.volOpen?' open':''} id="volacc"><summary>補助種目のボリューム</summary><div class="scroll"><table class="voltb">${head}<tbody>${acc}</tbody></table></div><p class="small mute" style="margin:6px 0 0">懸垂とディップスは、重量の欄が負荷そのものではないので合計回数で表示します。</p></details>`:''}`;
+}
+
+function series(){const o={sq:{},bp:{},dl:{}};for(const s of Object.values(all())){const d=parseD(s&&s.date);if(!d||!s.ex)continue;const t=d.getTime();for(const e of Object.values(s.ex)){if(!isMain(e.k)||e.alt)continue;for(const q of e.sets||[])if(q.d&&+q.w>0){const c=o[e.k][t];if(!c||+q.w>c.v)o[e.k][t]={v:+q.w,rs:[+q.r||0],w:s.week,day:s.day};else if(+q.w===c.v)c.rs.push(+q.r||0)}}}const r={};for(const k of KS)r[k]=Object.entries(o[k]).map(([t,c])=>({t:+t,...c})).sort((a,b)=>a.t-b.t);return r}
 function drawCharts(){
-  const ns=nowSeries();
-  lineChart($('#g-bw'),[{c:'var(--ink)',label:'',pts:wtList()}],{empty:'朝の体重を記録すると表示されます',minSpan:4});
-  lineChart($('#g-tot'),[{c:'var(--ink)',label:'',pts:ns.tot}],{goals:[{v:gsum(),c:'var(--mute)',label:fmt(gsum())}],empty:'記録すると週ごとに表示されます'});
-  lineChart($('#g-1rm'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:ns[k]})),{goals:KS.map(k=>({v:S.set.goal[k],c:`var(--${k})`,label:`${TAG[k]} ${fmt(S.set.goal[k])}`})),empty:'記録すると週ごとに表示されます'});
-  const sr=series();lineChart($('#g-top'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:sr[k]})),{empty:'記録タブでセットを✓すると表示されます'});
+  const ns=nowSeries(),wl=wtList(),D=t=>fmtD(ymd(new Date(t))),sg=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(Math.round(v*10)/10));
+  const nowH=(t,it)=>{const w=it[0].p.w;return w?`W${w}の現在地（${D(t)}）`:`開始時（${D(t)}）`},prevOf=(l,p)=>l[l.indexOf(p)-1];
+  const lifts=it=>KS.map(k=>{const p=ns[k].find(q=>q.w===it[0].p.w),b=p&&prevOf(ns[k],p);return p?{c:`var(--${k})`,k:TAG[k],v:fmt(p.v)+'kg',s:b?sg(p.v-b.v):''}:null}).filter(Boolean);
+  lineChart($('#g-bw'),[{c:'var(--ink)',label:'',pts:wl}],{empty:'朝の体重を記録すると表示されます',minSpan:4,tip:(t,it)=>{const p=it[0].p,i=wl.findIndex(q=>q.t===t),b=wl[i-1];return{h:D(t),rows:[{c:'var(--ink)',k:'体重',v:fmt(p.v)+'kg',s:b?`${sg(p.v-b.v)}（${fmtD(b.date)}から）`:''}]}}});
+  renderVol();
+  lineChart($('#g-tot'),[{c:'var(--ink)',label:'',pts:ns.tot}],{goals:[{v:gsum(),c:'var(--mute)',label:fmt(gsum())}],empty:'記録すると週ごとに表示されます',tip:(t,it)=>{const p=it[0].p,b=prevOf(ns.tot,p);return{h:nowH(t,it),rows:[{c:'var(--ink)',k:'合計',v:fmt(p.v)+'kg',s:b?sg(p.v-b.v):''},...lifts(it)],f:`目標まで あと${fmt(Math.max(0,gsum()-p.v))}kg`}}});
+  lineChart($('#g-1rm'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:ns[k]})),{goals:KS.map(k=>({v:S.set.goal[k],c:`var(--${k})`,label:`${TAG[k]} ${fmt(S.set.goal[k])}`})),empty:'記録すると週ごとに表示されます',tip:(t,it)=>({h:nowH(t,it),rows:lifts(it)})});
+  const sr=series();lineChart($('#g-top'),KS.map(k=>({c:`var(--${k})`,label:TAG[k],pts:sr[k]})),{empty:'記録タブでセットを✓すると表示されます',tip:(t,it)=>({h:`${D(t)} W${it[0].p.w} Day ${it[0].p.day}`,rows:it.map(z=>{const r=z.p.rs,same=r.every(x=>x===r[0]);return{c:z.c,k:z.label,v:fmt(z.p.v)+'kg',s:same?`${r[0]}回×${r.length}セット`:`${r.join('・')}回`}})})});
 }
 function renderHeat(){
   const cl=condList().filter(s=>inRange(parseD(s.date).getTime())).slice(-30);
@@ -795,6 +861,8 @@ function subscribe(db){
   },fail('体重の記録を読み込めません'));
 }
 
+bindTips();
+$('#voltab').addEventListener('toggle',ev=>{if(ev.target.id==='volacc')S.volOpen=ev.target.open},true);
 const ro=new ResizeObserver(()=>drawCharts());document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
 /* ---- storage: Firebase (sync code, no sign-in) or this device only ---- */
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -864,14 +932,14 @@ $('#bk-in').addEventListener('change',async e=>{
 });
 
 /* ---- substitutes & ending a session early ---- */
-const ALT={sq:['レッグプレス','ハックスクワット','ゴブレットスクワット'],bp:['ダンベルベンチプレス','インクラインベンチプレス','チェストプレス（マシン）'],dl:['トラップバーデッドリフト','ラックプル','ルーマニアンデッドリフト'],vp:['ラットプルダウン','懸垂','アシスト懸垂','斜め懸垂'],side:['ケーブルサイドレイズ','マシンサイドレイズ','ダンベルサイドレイズ（座り）'],dip:['ディップス（自重）','ベンチディップス','ナロウベンチプレス'],curl:['インクラインアームカール','ダンベルカール','ハンマーカール','ケーブルカール'],ext:['ケーブルプレスダウン','ダンベルフレンチプレス','EZバー スカルクラッシャー'],bul:['ランジ','スプリットスクワット','レッグプレス'],rdl:['ダンベルRDL','レッグカール','グッドモーニング']};
+const ALT={sq:['レッグプレス','ハックスクワット','ゴブレットスクワット'],bp:['ダンベルベンチプレス','インクラインベンチプレス','チェストプレス（マシン）'],dl:['トラップバーデッドリフト','ラックプル','ルーマニアンデッドリフト'],vp:['ラットプルダウン','懸垂','アシスト懸垂','斜め懸垂'],side:['ケーブルサイドレイズ','マシンサイドレイズ','ダンベルサイドレイズ（座り）'],dip:['ディップス（自重）','ベンチディップス','ナロウベンチプレス'],ham:['ハンマーカール','ケーブルハンマーカール','プリーチャーカール'],curl:['インクラインアームカール','ダンベルカール','ハンマーカール','ケーブルカール'],ext:['ケーブルプレスダウン','ダンベルフレンチプレス','EZバー スカルクラッシャー'],bul:['ランジ','スプリットスクワット','レッグプレス'],rdl:['ダンベルRDL','レッグカール','グッドモーニング']};
 function altPanel(e){
   const base=e.nm||nm(e.k),opts=[...new Set([...(ALT[e.k]||[]),...(e.k==='vp'?['懸垂','ラットプルダウン']:[])])].filter(o=>o!==base&&o!==e.alt);
   return `<div class="altp"><p class="small mute" style="margin:0">今日だけ別の種目にします。記録はその種目の名前で残り、重量は前回その種目をやったときの値が入ります。${isMain(e.k)?'BIG3の推定1RMや週のセット数には含めません。':''}</p><div class="altc">${opts.map(o=>`<button type="button" data-alt-pick="${esc(o)}" data-k="${e.key}">${esc(o)}</button>`).join('')}</div><div class="altr"><input id="alt-in-${e.key}" class="alt-in" data-k="${e.key}" maxlength="40" autocomplete="off" placeholder="種目名を入力（例：EZバーカール）" value="${e.alt?esc(e.alt):''}" aria-label="代わりの種目名"><button type="button" data-alt-set="${e.key}">決定</button></div>${e.alt?`<button type="button" data-alt-clear="${e.key}">${esc(base)}に戻す</button>`:''}</div>`;
 }
 function setAlt(key,name){
   const {m,doc}=editable(),ex=doc.ex[key];if(!ex)return;
-  const base=nm(ex.k),noneDone=!(ex.sets||[]).some(t=>t.d);name=String(name||'').trim().slice(0,40);
+  const pe0=plan(S.w,S.d).list[+String(key).split('_')[0]],base=(pe0&&pe0.k===ex.k&&pe0.nm)||nm(ex.k),noneDone=!(ex.sets||[]).some(t=>t.d);name=String(name||'').trim().slice(0,40);
   if(!name||name===base){
     delete ex.alt;ex.n=base;
     if(noneDone){const pe=plan(S.w,S.d).list[+String(key).split('_')[0]];
@@ -883,7 +951,7 @@ function setAlt(key,name){
   }
   queue(m.id,true);
 }
-const XOPTS=['アシストディップス','懸垂','ラットプルダウン','サイドレイズ','EZバーカール','インクラインアームカール','ライイングエクステンション','ブルガリアンスクワット','ルーマニアンデッドリフト'];
+const XOPTS=['アシストディップス','懸垂','ラットプルダウン','サイドレイズ','EZバーカール','プリーチャーハンマーカール','インクラインアームカール','ライイングエクステンション','ブルガリアンスクワット','ルーマニアンデッドリフト'];
 function kOf(n){const k=nmKey(n);if(k===nmKey('懸垂')||k===nmKey('ラットプルダウン'))return 'vp';if(k===nmKey('インクラインアームカール'))return 'curl';for(const [a,v] of Object.entries(ACC))if(nmKey(v)===k)return a;return 'other'}
 function xaddHTML(){return `<div class="altp xaddp"><p class="small"><b>追加する種目</b>（BIG3の集計には含めません）</p><div class="altc">${XOPTS.map(n=>`<button type="button" data-xadd="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="altr"><input id="xadd-in" class="alt-in" placeholder="ほかの種目名を入力" autocomplete="off" enterkeyhint="done" aria-label="追加する種目名"><button type="button" data-xadd-set="1">加える</button></div></div>`}
 function addExtra(name){name=String(name||'').trim().slice(0,40);if(!name)return;const {m,doc}=editable();const k=kOf(name);let n=1;for(const key of Object.keys(doc.ex))if(key[0]==='x')n=Math.max(n,(parseInt(key.slice(1),10)||0)+1);
