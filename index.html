@@ -830,10 +830,16 @@ $('#cgrid').addEventListener('click',ev=>{const b=ev.target.closest('button[data
 $('#cal-bw').addEventListener('input',e=>setWeight(S.calSel,e.target.value));
 $('#cdl').addEventListener('click',ev=>{const b=ev.target.closest('button[data-open]');if(!b)return;const s=all()[b.dataset.open];if(!validS(s))return;S.w=+s.week;S.d=s.day;S.follow=false;location.hash='#log';renderAll()});
 
+/* 記録の訂正（1件だけ）：W2 Day C の加重懸垂が、種目を変えられない不具合でラットプルダウンとして残っていた。内容が完全に一致するときだけ直すので、直ったあとは何もしない */
+function fixRecords(){
+  const id='c1w02C',src=local[id]||S.sess[id];if(!src||!src.ex)return;
+  const sig=e=>(e.sets||[]).filter(t=>t.d).map(t=>`${+t.w}x${+t.r}`).join(),key=Object.keys(src.ex).find(k=>{const e=src.ex[k];return e.k==='vp'&&!e.alt&&sig(e)==='5x8,7.5x3,5x5'});if(!key)return;
+  const d=JSON.parse(JSON.stringify(src));d.ex[key].alt='懸垂';d.ex[key].n='懸垂';local[id]=d;flushSess(id);
+}
 function subscribe(db){
   const tmo=setTimeout(()=>{if(!(S.gotS&&S.gotX&&S.gotC&&S.gotW)){S.stale=true;showSync()}},10000);
   const fail=t=>()=>{clearTimeout(tmo);S.err=t;showSync()};
-  const ready=()=>{if(!(S.gotS&&S.gotX&&S.gotC&&S.gotW))return;clearTimeout(tmo);if(!S.picked){S.picked=true;if(S.follow){const q=curPos();S.w=q.w;S.d=q.d}}S.synced=true;S.stale=false;showSync()};
+  const ready=()=>{if(!(S.gotS&&S.gotX&&S.gotC&&S.gotW))return;clearTimeout(tmo);if(!S.picked){S.picked=true;fixRecords();if(S.follow){const q=curPos();S.w=q.w;S.d=q.d}}S.synced=true;S.stale=false;showSync()};
   db.doc('settings/main').onSnapshot(sn=>{if(sn.exists)S.set=norm(sn.data());if(!sn.metadata.fromCache&&!S.gotS){S.gotS=true;ready()}rerender()},fail('設定を読み込めません'));
   db.collection('sessions').onSnapshot(qs=>{
     const first=!S.gotX;let jump=null;
